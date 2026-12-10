@@ -1663,10 +1663,14 @@ tr.mx-done-row td { background: #f0fdf4; }
     var red = (kind !== 'slow');
     el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;padding:10px 44px 10px 16px;font-size:14px;line-height:1.6;font-family:inherit;box-shadow:0 -2px 8px rgba(0,0,0,.15);'
       + (red ? 'background:#fef2f2;border-top:3px solid #dc2626;color:#991b1b;' : 'background:#fefce8;border-top:3px solid #ca8a04;color:#854d0e;');
-    var msg = kind === 'dead' ? '<b>⚠ この端末の会員管理GAS URL は、もう使えない古いURLです。</b>生徒名簿が読めません。'
+    // 2026-12-10 川上さん【質問B】ア：共通の部品 cb_lesson_core.js が読めないとき（push 漏れで時間割が出なかった事故）も同じ帯で知らせる
+    var msg = kind === 'core' ? '<b>⚠ 部品（cb_lesson_core.js）を読めません。</b>時間割・自習・振替・回収日の候補が出ません。'
+            : kind === 'dead' ? '<b>⚠ この端末の会員管理GAS URL は、もう使えない古いURLです。</b>生徒名簿が読めません。'
             : kind === 'slow' ? '<b>この端末の会員管理GAS URL は、古い設定（中継）のままです。</b>動きますが、読み込みが遅くなります。'
             : '<b>⚠ 会員管理から生徒名簿を読めませんでした。</b>会員管理GAS URL が古いか、まちがっている可能性があります。';
-    el.innerHTML = msg + '<br>' + WHERE + ' を、新しいURLに入れ直してください（URLは川上さんに聞いてください）。'
+    el.innerHTML = msg + '<br>' + (kind === 'core'
+        ? 'GitHubへコピー.bat で index.html と cb_lesson_core.js を一緒に送り直すと直ります（ジョブスに伝えてください）。'
+        : WHERE + ' を、新しいURLに入れ直してください（URLは川上さんに聞いてください）。')
       + '<button type="button" aria-label="閉じる" style="position:absolute;top:6px;right:10px;border:none;background:none;font-size:20px;cursor:pointer;color:inherit;" title="閉じる（次に開いたときにまた出ます）">×</button>';
     el.querySelector('button').onclick = function(){ state.closed = true; el.remove(); };
   }
@@ -1675,14 +1679,16 @@ tr.mx-done-row td { background: #f0fdf4; }
     if(url === state.lastUrl) return;
     state.lastUrl = url;
     var m = url.match(/AKfycb[A-Za-z0-9_-]+/);
-    if(!m || !(window.crypto && crypto.subtle)){ if(state.kind !== 'fail') show(''); return; }
-    sha(m[0]).then(function(h){ if(OLD[h]) show(OLD[h]); else if(state.kind !== 'fail') show(''); });
+    if(!m || !(window.crypto && crypto.subtle)){ if(state.kind !== 'fail' && state.kind !== 'core') show(''); return; }
+    sha(m[0]).then(function(h){ if(state.kind === 'core') return; if(OLD[h]) show(OLD[h]); else if(state.kind !== 'fail') show(''); });
   }
   window.kfKanriUrlGuard = {
     fail: function(){ show('fail'); },
     ok:   function(){ if(state.kind === 'fail'){ state.lastUrl = null; show(''); check(); } }
   };
   document.addEventListener('DOMContentLoaded', check);
+  // 部品が読めないときは帯を出したままにする（閉じるまで消さない）
+  document.addEventListener('DOMContentLoaded', function(){ if(typeof CbLesson === 'undefined') show('core'); });
   setInterval(check, 3000); // 設定を貼り替えたら帯が消える
 })();
 </script>
