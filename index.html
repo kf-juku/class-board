@@ -1634,6 +1634,8 @@ tr.mx-done-row td { background: #f0fdf4; }
 .pp-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 </style>
+<!-- 2026-12-10：生徒が教室に来る日の判定（共通の部品・会員管理も読む） -->
+<script src="cb_lesson_core.js"></script>
 <script>
 /* 2026-11-09（川上さん確定）会員管理GAS URL の見張りの帯。
    この端末に保存されている会員管理GAS URL が「もう使えない古いURL」「中継（動くが遅い）」なら、画面の下に帯を出す。
@@ -3647,15 +3649,7 @@ function getStudentsForKoma(classroom, youbi, komaTime) {
 }
 
 // 生徒の主所属教室を判定（通常コマのclassroom最頻値）
-function getMainClassroom(s) {
-  var counts = {};
-  (s.komas || []).forEach(function(k) {
-    if (k.classroom) counts[k.classroom] = (counts[k.classroom] || 0) + 1;
-  });
-  var best = null, bestN = 0;
-  Object.keys(counts).forEach(function(cr) { if (counts[cr] > bestN) { best = cr; bestN = counts[cr]; } });
-  return best;
-}
+function getMainClassroom(s) { return CbLesson.mainClassroom(s); }   // 2026-12-10：中身は cb_lesson_core.js（共通の部品）に移した。決まりを変えるときは部品を直す
 
 function getKomasForClassroom(classroom) {
   var times = {};
@@ -3683,21 +3677,7 @@ function getKomasForClassroom(classroom) {
  *   ・塾の通常コマ → 小学生だけ表示（中高生は講習コマに置換するため非表示）
  * 生徒の属性（attrCa/attrJuku）では判定しない。
  */
-function isNormalKomaInKoushu_(s, kt) {
-  var grade = s.grade || '';
-  var isElem = grade.indexOf('小') === 0;
-  if (kt) {
-    // その時刻に来ているコマを特定して種類で判定
-    var komasAtKt = (s.komas || []).filter(function(k){ return k.time === kt; });
-    var hasCa    = komasAtKt.some(function(k){ return (k.id||'').indexOf('ca_') === 0; });
-    var hasEiken = komasAtKt.some(function(k){ return k.satType === 'eiken'; });
-    if (hasCa || hasEiken) return true;       // CAコマ・英検コマは学年問わず表示
-    return isElem;                            // 塾の通常コマは小学生のみ
-  }
-  // kt省略時（カウント等）：小学生 または CAコマを持つ子
-  var hasAnyCa = (s.komas || []).some(function(k){ return (k.id||'').indexOf('ca_') === 0; });
-  return isElem || hasAnyCa;
-}
+function isNormalKomaInKoushu_(s, kt) { return CbLesson.normalKomaShownInKoushu(s, kt); }   // 2026-12-10：中身は cb_lesson_core.js（共通の部品）に移した。決まりを変えるときは部品を直す
 
 /**
  * 講習モード専用の生徒チップ（通常コマ設定を参照しないシンプル版）
@@ -4174,11 +4154,10 @@ function _tkCountable_(t) { return t !== 'オンライン'; }   // 川上さん�
 function _tkAbsent_(who, iso, kt, cr) {
   var sObj = (who && typeof who === 'object') ? who : cbFindStudent_('', String(who || ''), '振替', _absUnresolved);
   var nm = (who && typeof who === 'object') ? String(who.name || '') : String(who || '');
-  return (_absenceRecords || []).some(function (r) {
-    var mine = sObj ? cbAbsRowIsFor_(r, sObj) : (String(r.studentName || '') === nm);
-    return mine && r.absenceDate === iso && r.status !== 'cancelled' &&
-      (!kt || r.komaTime === kt) && (!cr || !r.classroom || r.classroom === cr);
-  });
+  // 2026-12-10：中身は cb_lesson_core.js（共通の部品）に移した。決まりを変えるときは部品を直す
+  return CbLesson.isAbsent(_absenceRecords, function (r) {
+    return sObj ? cbAbsRowIsFor_(r, sObj) : (String(r.studentName || '') === nm);
+  }, iso, kt, cr);
 }
 // その生徒のその日のコマを教室別に集計（数える対象のみ）。{教室:[{time,type}...]}
 function komaDayIndex_(s, iso) {
@@ -4517,24 +4496,13 @@ var _jishuCache = {};
 /* 毎週の行が その日に当たるか（曜日・開始日・期限・隔週）【2026-11-08 川上さん確定】
  *  everyWeeks＝'2' は隔週。validFrom の週を1回目に数えて、1週おきに来る。空・'1' は毎週。
  *  🚨 jishuOnKoma_（コマ→生徒）と jishuCellOf_（生徒→コマ）はこの1本を通す。隔週を片方だけに入れない。 */
-function jishuWeekDiff_(a, b) {
-  function mon_(x) { var d = new Date(x + 'T00:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
-  return Math.round((mon_(b) - mon_(a)) / (7 * 86400000));
-}
-function jishuWeeklyHits_(r, iso, youbi) {
-  if (!r || r.kind !== 'weekly') return false;
-  if (r.youbi !== youbi) return false;
-  if (r.validFrom && r.validFrom > iso) return false;   // 開始前
-  if (r.validTo   && r.validTo   < iso) return false;   // 期限切れ
-  if (String(r.everyWeeks || '') === '2' && r.validFrom) return jishuWeekDiff_(r.validFrom, iso) % 2 === 0;
-  return true;
-}
+function jishuWeekDiff_(a, b) { return CbLesson.weekDiff(a, b); }   // 2026-12-10：中身は cb_lesson_core.js（共通の部品）に移した。決まりを変えるときは部品を直す
+function jishuWeeklyHits_(r, iso, youbi) { return CbLesson.jishuWeeklyHits(r, iso, youbi); }   // 2026-12-10：中身は cb_lesson_core.js（共通の部品）に移した。決まりを変えるときは部品を直す
 function jishuHiddenDate_(iso) {
   // 表示中の期間ではなく、その日付が講習期間に入っているかで見る
   //（通常表示のまま講習期間の日を今週タブで見ることがあるため）
-  return (_koushuPeriods || []).some(function(p) {
-    return p && p.type !== 'test' && p.startDate && p.endDate && p.startDate <= iso && iso <= p.endDate;
-  });
+  // 2026-12-10：中身は cb_lesson_core.js（共通の部品）に移した。決まりを変えるときは部品を直す
+  return !!CbLesson.koushuPeriodOn(_koushuPeriods, iso);
 }
 
 // そのコマに自習で来る生徒を [{student, row}] で返す。
@@ -9718,12 +9686,8 @@ function ksRender_() {
 
 // 講習コマ枠 共通ヘルパー（2026-07-08 川上さん指示：自由入力→時刻ピッカー＋照合正規化）
 function normKomaTime_(t) {
-  return String(t == null ? '' : t)
-    .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
-    .replace(/：/g, ':')
-    .replace(/[〜～~\-−ー]/g, '〜')
-    .replace(/\s+/g, '')
-    .trim();
+  // 2026-12-10：中身は cb_lesson_core.js（共通の部品）に移した。決まりを変えるときは部品を直す
+  return CbLesson.normKomaTime(t);
 }
 function padHM_(hm) {
   var m = String(hm || '').match(/^(\d{1,2}):(\d{2})$/);
@@ -16690,25 +16654,29 @@ function textLendBarHtml_() {
 }
 
 // ── 回収日の候補：その生徒の毎週のコマの曜日から、基準日より後を3回分（欠席・振替は見ない） ──
-function tlYoubiSet_(stu) {
-  var ys = {};
-  ((stu && stu.komas) || []).forEach(function(k) {
-    // 🚨 オンラインのコマは数えない。自宅から受ける授業なのでテキストを回収できない（川上さん指摘 2026-10-09）
-    if (k.online) return;
-    var i = YOUBI_MAP.indexOf(k.youbi); if (i >= 0) ys[i] = true;
-  });
-  return ys;
+/* 2026-12-10 川上さん指示：教室に来る日（毎週のコマ・自習・振替・講習。欠席の日は外す）から出す。
+ *   オンラインは外す（自宅から受ける授業なのでテキストを回収できない・川上さん指摘 2026-10-09）。
+ *   判定は cb_lesson_core.js（会員管理の面談カードの「次の授業」と同じ部品・川上さん 2026-12-10 11:12）。
+ *   前は毎週のコマの曜日だけで出していた（欠席・振替・自習・講習期間を見ていなかった） */
+function cbLessonData_() {
+  return {
+    periods: _koushuPeriods, assigns: _koushuAssignments, jishu: _jishu, absences: _absenceRecords,
+    isMineAssign: null, isMineJishu: null, isMineAbs: null
+  };
+}
+function cbLessonDataFor_(stu) {
+  var d = cbLessonData_();
+  d.isMineAssign = function (a) { return cbKoushuRowIsFor_(a, stu); };
+  d.isMineJishu  = function (r) { return cbJishuStu_(r.studentId, r.studentName) === stu; };
+  d.isMineAbs    = function (r) { return cbAbsRowIsFor_(r, stu); };
+  return d;
 }
 function tlDueCandidates_(stu, fromIso) {
-  var out = [], ys = tlYoubiSet_(stu);
-  if (!stu || !fromIso || !Object.keys(ys).length) return out;
-  var d = new Date(fromIso + 'T00:00:00');
-  for (var i = 1; i <= 60 && out.length < 3; i++) { d.setDate(d.getDate() + 1); if (ys[d.getDay()]) out.push(isoDate(d)); }
+  var out = [];
+  if (!stu || !fromIso) return out;
+  CbLesson.upcoming(stu, fromIso, { after: true, online: false, count: 3, byDay: true }, cbLessonDataFor_(stu))
+    .forEach(function (x) { if (out.indexOf(x.date) < 0) out.push(x.date); });
   return out;
-}
-function tlYoubiText_(stu) {
-  var ys = tlYoubiSet_(stu);
-  return [1,2,3,4,5,6,0].filter(function(i) { return ys[i]; }).map(function(i) { return YOUBI_MAP[i]; }).join('・');
 }
 
 var _tlDue = { a: { mode: 'none', val: '' }, d: { mode: 'none', val: '' } };
@@ -16726,8 +16694,8 @@ function tlRenderDue_(p) {
   var cands = tlDueCandidates_(stu, base);
   var names = ['次の授業', 'その次', '3回後'];
   var src = !stu ? (p === 'a' ? '生徒を選ぶと、その子の授業日がここに出ます' : '生徒の授業日が分からないため、候補は出せません（カレンダーで選んでください）')
-          : (cands.length ? (tlFirstName_(stu.name) + 'が教室に来る日（毎週 ' + tlYoubiText_(stu) + '・オンラインは除く）から、' + (base === today ? '今日' : '貸した日') + 'より後の3回')
-                          : (tlFirstName_(stu.name) + 'は教室に来る毎週のコマがありません（カレンダーで選んでください）'));
+          : (cands.length ? (tlFirstName_(stu.name) + 'が教室に来る日（毎週のコマ・自習・振替・講習。欠席の日とオンラインは除く）から、' + (base === today ? '今日' : '貸した日') + 'より後の3回')
+                          : (tlFirstName_(stu.name) + 'がこの先60日に教室に来る日が見つかりません（カレンダーで選んでください）'));
   var h = '<div class="tl-due-src">' + esc(src) + '</div><div class="tl-due-opts">';
   h += '<button class="tl-due-opt' + (st.mode === 'none' ? ' on' : '') + '" onclick="tlDueSet_(\'' + p + '\',\'none\')"><small>回収日は</small><b>決めない</b></button>';
   cands.forEach(function(c, i) {
