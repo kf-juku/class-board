@@ -6574,11 +6574,27 @@ function buildA4Pages_(onlyCr) {
       if (polC) pb1.appendChild(polC);
       if (gridC) pb1.appendChild(gridC);
       if (extraC) pb1.appendChild(extraC);
-      fitPage(pb1, 0.45);
+      var rb1 = fitPage(pb1, 0.45);
       if (clC) {
         var pb2 = newPage(titleBase + '　チェックリスト');
         pb2.appendChild(clC);
         fitPage(pb2, 0.45);
+      } else if (rb1.zoom < 0.75 && (alertC || taskC) && (polC || gridC || extraC)) {
+        // 川上さん確定(2026-12-14 20:05)：チェックリストもテスト対策タスクも無い日は1ページだけになり、
+        //   量が多いと全体が縮んで字が小さい（12/14 の本番＝縮小率0.613・生徒名が紙で約6.7px）。
+        //   1ページに入れたときの縮小率が 0.75 を下回る日だけ、2ページに分ける。
+        //   表＝アラート＋タスク／裏＝指導方針＋時間割（方針は時間割の直前＝2026-09-19 の決まりのまま）。
+        //   0.75 以上の日は今までどおり1ページ。0.75 は手段なので、紙を見て見直してよい。
+        root.removeChild(pb1);
+        var ps1 = newPage(titleBase + '　タスク');
+        if (alertC) ps1.appendChild(alertC);
+        if (taskC) ps1.appendChild(taskC);
+        fitPage(ps1, 0.5);
+        var ps2 = newPage(titleBase + '　時間割');
+        if (polC) ps2.appendChild(polC);
+        if (gridC) ps2.appendChild(gridC);
+        if (extraC) ps2.appendChild(extraC);
+        fitPage(ps2, 0.4);
       }
     }
   }
