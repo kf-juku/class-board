@@ -265,6 +265,15 @@ body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Meiry
 .kse-cell-btn.kse-cell-nokoma { color:#9ca3af !important; font-size:13px; }
 .kse-cell-btn.kse-cell-onl { color:#64748b !important; font-size:10px; font-weight:700; }
 .kse-cell-btn.kse-cell-lock:hover { background:#d1d5db !important; }
+/* 「それでも〜する」の確認の窓（cbAsk_） */
+.cba-body { overflow-y:auto; max-height:calc(90vh - 90px); }
+.cba-who { font-size:13px; margin:0 0 8px; } .cba-lead { font-size:13px; margin:8px 0 6px; } .cba-lead span { font-size:12px; color:var(--text-muted); }
+.cba-why { border:1px solid #e5e7eb; background:#f8fafc; border-radius:6px; padding:8px 10px; font-size:12px; margin-top:6px; max-height:200px; overflow-y:auto; }
+.cba-why.red { border-color:#fecaca; background:#fff5f5; } .cba-why.amber { border-color:#fed7aa; background:#fffbeb; } .cba-why.off { border-color:#334155; background:#334155; color:#fff; font-weight:700; }
+.cba-row { padding:3px 0; border-bottom:1px dashed #d9dee6; } .cba-row:last-child { border-bottom:0; }
+.cba-note { font-size:12px; color:var(--text-muted); margin:8px 0 0; }
+.cba-btns { display:flex; gap:8px; justify-content:flex-end; align-items:center; flex-wrap:wrap; margin-top:12px; }
+.cba-ok { border:1px solid #f59e0b; color:#92400e; background:#fff; border-radius:6px; padding:7px 12px; font-size:12px; cursor:pointer; }
 /* チェックリストの読み込み中・失敗表示（川上さん指示 2026-08-25） */
 .cl-loading { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); background:var(--bg-sub,#f8fafc); border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin-top:10px; }
 .cl-spin { width:12px; height:12px; border:2px solid #d1d5db; border-top-color:#3C3489; border-radius:50%; display:inline-block; animation:cl-spin 0.8s linear infinite; }
@@ -2819,6 +2828,8 @@ function tkTimeOverlap_(t1, t2) {
   return A[0] < B[1] && B[0] < A[1];
 }
 /* その生徒が dateIso の komaTime に「すでに対面で来ている」理由を返す（空配列＝重複なし） */
+/* 休校日で行われない毎週のコマ。来る日から外れるので、重なりにも数えない（2026-12-25） */
+function tkKomaOff_(s, k, iso) { return !kdOpen_(k.classroom || getMainClassroom(s), iso, CbLesson.kindOf(CbLesson.komaType(k))); }
 function tkFaceConflicts_(s, dateIso, komaTime) {
   if (!s || !dateIso || !komaTime) return [];
   var youbi = YOUBI_MAP[new Date(dateIso + 'T00:00:00').getDay()];
@@ -2826,7 +2837,7 @@ function tkFaceConflicts_(s, dateIso, komaTime) {
   (s.komas || []).forEach(function(k) {
     if (k.online) return;
     if (k.youbi !== youbi) return;   // 【廃止済み 2026-06-13】平日振替（satType:'hira'）・土曜演習（satType:'sat'）は演習回（enshuu）に1本化。2026-11-08 本番0件を確かめて古い分岐を消した（_作り方標準 決まりの核10）
-    if (!tkTimeOverlap_(k.time, komaTime)) return;
+    if (!tkTimeOverlap_(k.time, komaTime) || tkKomaOff_(s, k, dateIso)) return;
     var label = (k.id || '').indexOf('ca_') === 0 ? 'CA'
       : k.satType === 'eiken' ? '英検'
       : k.satType === 'juken' ? '受験特訓'
@@ -2916,7 +2927,7 @@ function tkOnlineKomas_(s, dateIso, komaTime) {
   (s.komas || []).forEach(function(k) {
     if (!k.online) return;
     if (k.youbi !== youbi) return;
-    if (!tkTimeOverlap_(k.time, komaTime)) return;
+    if (!tkTimeOverlap_(k.time, komaTime) || tkKomaOff_(s, k, dateIso)) return;
     out.push({ label: 'オンライン', time: k.time, classroom: k.classroom || '' });
   });
   return out;
@@ -2946,7 +2957,7 @@ function subConflicts_(studentName, dateIso, komaTime, excludeRecordId) {
       if (k.online) return;
       var yb = k.youbi;
       if (yb !== youbi) return;
-      if (!tkTimeOverlap_(k.time, komaTime)) return;
+      if (!tkTimeOverlap_(k.time, komaTime) || tkKomaOff_(s, k, dateIso)) return;
       var label = (k.id || '').indexOf('ca_') === 0 ? 'CA'
         : k.satType === 'eiken' ? '英検'
         : k.satType === 'juken' ? '受験特訓'
@@ -2985,58 +2996,63 @@ function subGate_(studentName, dateIso, komaTime, classroom, excludeRecordId) {
     noKoma: !tkKomaOnDay_(classroom, dateIso, komaTime)
   };
 }
-/* 振替の確認ダイアログ（2択・強行あり）。重なりと「コマが無い」を1枚にまとめて出す */
-var _subConfOnForce = null;
-function subGateAsk_(name, dateIso, komaTime, classroom, gate, onForce) {
-  _subConfOnForce = onForce;
-  var yb = '';
-  try { yb = YOUBI_MAP[new Date(dateIso + 'T00:00:00').getDay()]; } catch (e) {}
-  var blocks = '';
-  if (gate.noKoma) {
-    blocks += '<div style="border:1px solid #e5e7eb;background:#f8fafc;border-radius:6px;padding:8px 10px;font-size:12px">' +
-      esc(classroom || '教室') + 'の' + esc(yb) + '曜に、この時間のコマはありません。</div>';
-  }
-  if (gate.conflicts.length) {
-    blocks += '<div style="border:1px solid #fecaca;background:#fff5f5;border-radius:6px;padding:8px 10px;font-size:12px;margin-top:6px">' +
-      'この時間には、すでに ' + esc(tkConflictText_(gate.conflicts)) + ' があります。</div>';
-  }
-  var note = gate.conflicts.length
-    ? '同じ時間に2つ入れることになります。振替先を変えるか、承知のうえで確定してください。'
-    : 'ふだんはここに振替を入れません。臨時で教室を開けるときだけ、承知のうえで確定してください。';
-  var body =
-    '<p style="font-size:13px;margin:0 0 8px"><b>' + esc(name) + '</b>さん　' +
-      esc(cbSeatWhen_(dateIso, komaTime, classroom)) + '</p>' +
-    blocks +
-    '<p style="font-size:12px;color:var(--text-muted);margin:8px 0 0">' + note + '</p>' +
-    '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">' +
-      '<button class="btn-secondary" onclick="subConfCancel_()">戻って選び直す</button>' +
-      '<button class="btn-sm" style="border:1px solid #f59e0b;color:#92400e;background:#fff;border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer" onclick="subConfForceDo_()">&#9888; それでもこの日時で確定する</button>' +
-    '</div>';
-  var ex = document.getElementById('modal-subconf');
-  if (ex) ex.remove();
-  var modal = document.createElement('div');
-  modal.id = 'modal-subconf';
-  modal.className = 'modal-overlay';
-  modal.onclick = function(e) { if (e.target === modal) subConfCancel_(); };
-  modal.innerHTML =
-    '<div class="modal" style="max-width:520px;width:92vw">' +
-    '<div class="modal-header"><span>&#9888; ' + (gate.conflicts.length ? 'その時間はすでに埋まっています' : 'この曜日にこのコマはありません') + '</span>' +
-    '<span class="modal-close" onclick="subConfCancel_()">&#215;</span></div>' +
-    '<div class="modal-body">' + body + '</div></div>';
-  document.body.appendChild(modal);
-  openModal('modal-subconf');
+/* ===== 「それでも〜する」の確認の窓（共通の部品・2026-12-25 川上さん 12-24 19:52「共通部品化…してほしい」） =====
+ * 理由がいくつ重なっても窓は1枚。やめる逃げ道と、承知のうえで進む道を必ず両方残す（強行は消さない）。
+ *   cbAsk_({ who, whys, back, ok, onOk, skip, width })
+ *   who  … 見出しの下の1行（だれ・いつ）。無くてよい
+ *   whys … 理由の一覧 [{ head, text | rows, tone, note }]。作るのは下の cbWhy*_ だけ（文言を入口ごとに書かない）
+ *   ok   … 進むボタンの文字／onOk … 押したときの処理／skip … { label, fn }（該当を外して進む）
+ * 🚨 入口（コマを埋められる画面・振替先を決められる画面）を足したら、必ず cbSlotWhys_ か同じ cbWhy*_ を通す */
+var _cbAsk = null;
+function cbAsk_(o) {
+  cbAskClose_();
+  _cbAsk = o;
+  var notes = o.whys.map(function(w) { return w.note; }).filter(function(n, i, a) { return n && a.indexOf(n) === i; });
+  var m = document.createElement('div');
+  m.id = 'modal-ask'; m.className = 'modal-overlay';
+  m.onclick = function(e) { if (e.target === m) cbAskClose_(); };
+  m.innerHTML = '<div class="modal" style="max-width:' + (o.width || 540) + 'px;width:92vw">' +
+    '<div class="modal-header"><span>&#9888; ' + esc(o.whys.map(function(w) { return w.head; }).join(' ／ ')) + '</span><span class="modal-close" onclick="cbAskClose_()">&#215;</span></div>' +
+    '<div class="modal-body cba-body">' + (o.who ? '<p class="cba-who">' + o.who + '</p>' : '') +
+    o.whys.map(function(w) {
+      return (w.lead ? '<p class="cba-lead">' + w.lead + '</p>' : '') + '<div class="cba-why ' + w.tone + '">' +
+        (w.rows ? w.rows.map(function(r) { return '<div class="cba-row">' + r + '</div>'; }).join('') : esc(w.text)) + '</div>';
+    }).join('') +
+    notes.map(function(n) { return '<p class="cba-note">' + esc(n) + '</p>'; }).join('') +
+    '<div class="cba-btns"><button class="btn-secondary" onclick="cbAskClose_()">' + esc(o.back || '戻って選び直す') + '</button>' +
+    '<button class="btn-sm cba-ok" onclick="cbAskGo_()">&#9888; ' + esc(o.ok) + '</button>' +
+    (o.skip ? '<button class="btn-primary" onclick="cbAskGo_(true)">' + esc(o.skip.label) + '</button>' : '') + '</div></div></div>';
+  document.body.appendChild(m);
+  openModal('modal-ask');
 }
-function subConfCancel_() { _subConfForced = false; _absSubForced = false; _subConfOnForce = null; closeModal('modal-subconf'); }
-function subConfForceDo_() {
-  var fn = _subConfOnForce;
-  _subConfOnForce = null;
-  closeModal('modal-subconf');
-  if (typeof fn === 'function') fn();
-}
+function cbAskClose_() { _cbAsk = null; var e = document.getElementById('modal-ask'); if (e) e.remove(); }
+function cbAskGo_(skip) { var o = _cbAsk; cbAskClose_(); if (o) (skip ? o.skip.fn : o.onOk)(); }
 
-/* テスト対策期間のときだけ重複チェックを動かす */
-function tkCheckOn_(period) { return !!(period && period.type === 'test'); }
-var _tkBulkMode = ''; // '' | 'skip' | 'force'（一括登録の重複ダイアログの答え）
+/* 理由。無ければ null */
+function cbWhyOff_(cr, iso, type) {   // 休校日。type＝コースの名前（CA・受験特訓・英検・それ以外は塾の扱い）
+  var k = CbLesson.kindOf(type);
+  if (!iso || kdOpen_(cr, iso, k)) return null;
+  return { head: '休校日です', tone: 'off', text: jxMd_(iso) + 'は、' + cr + 'の' + KD_NAME[k] + 'の休校日です。' };
+}
+function cbWhyNoKoma_(cr, iso) {
+  return { head: 'この曜日にこのコマはありません', tone: 'gray', text: (cr || '教室') + 'の' + YOUBI_MAP[new Date(iso + 'T00:00:00').getDay()] + '曜に、この時間のコマはありません。',
+    note: 'ふだんはここに入れません。臨時で教室を開けるときだけ、承知のうえで進めてください。' };
+}
+function cbWhyConf_(text, note) { return { head: 'その時間はすでに埋まっています', tone: 'red', text: 'この時間には、すでに ' + text + ' があります。', note: note }; }
+function cbWhySeat_(rows) {   // rows = [{ who, when, before, after }]
+  return { head: '定員（' + CB_SEAT_LIMIT + '人）に達します' + (rows.length > 1 ? '（' + rows.length + '件）' : ''), tone: 'amber', note: '人数に、オンラインと欠席は入っていません。',
+    rows: rows.map(function(r) { return '<b>' + esc(r.who || '') + '</b>　' + esc(r.when || '') + '　／　' + r.before + '人 → <b style="color:#b45309">' + r.after + '人</b>'; }) };
+}
+/* 1人を1コマに入れるときの理由を全部（振替の入口2つ・名札の移動）。gate に無いものは見ない */
+function cbSlotWhys_(name, iso, komaTime, cr, type, gate) {
+  var out = [cbWhyOff_(cr, iso, type)];
+  if (gate && gate.noKoma) out.push(cbWhyNoKoma_(cr, iso));
+  if (gate && gate.conflicts.length) out.push(cbWhyConf_(tkConflictText_(gate.conflicts), '同じ時間に2つ入れることになります。'));
+  var sc = cbSeatCheck_(cr, komaTime, iso, [name]);
+  if (sc.over) out.push(cbWhySeat_([{ who: name, when: cbSeatWhen_(iso, komaTime, cr), before: sc.before, after: sc.after }]));
+  return out.filter(Boolean);
+}
+function cbWho_(name, iso, komaTime, cr) { return (name ? '<b>' + esc(name) + '</b>さん　' : '') + esc(cbSeatWhen_(iso, komaTime, cr)); }
 
 // トップバーのタイトルエリアを更新（モードバッジ付き）
 function updateTopTitle(tab) {
@@ -5086,47 +5102,6 @@ function cbSeatCheck_(cr, kt, iso, addNames) {
   return { before: cur.total, after: after, add: add, limit: CB_SEAT_LIMIT, over: (add > 0 && after >= CB_SEAT_LIMIT) };
 }
 
-/* 定員オーバーの確認ダイアログ（2択：戻る／このまま登録）。
- * rows = [{ who, when, before, after }] */
-var _cbSeatOnForce = null;
-function cbSeatRowsHtml_(rows) {
-  return rows.map(function(r) {
-    return '<div style="font-size:12px;padding:3px 0;border-bottom:1px dashed #fed7aa">' +
-      '<b>' + esc(r.who || '') + '</b>　' + esc(r.when || '') +
-      '　／　' + r.before + '人 → <b style="color:#b45309">' + r.after + '人</b></div>';
-  }).join('');
-}
-function cbSeatAsk_(rows, forceLabel, onForce) {
-  _cbSeatOnForce = onForce;
-  var body =
-    '<p style="font-size:13px;margin:0 0 8px">このコマは <b>' + CB_SEAT_LIMIT + '人以上</b>になります。席が足りるか確認してください。<br>' +
-    '<span style="font-size:12px;color:var(--text-muted)">（オンラインと欠席は数えていません）</span></p>' +
-    '<div style="border:1px solid #fed7aa;background:#fffbeb;border-radius:6px;padding:8px 10px;max-height:260px;overflow-y:auto">' +
-    cbSeatRowsHtml_(rows) + '</div>' +
-    '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">' +
-      '<button class="btn-secondary" onclick="closeModal(\'modal-cbseat\')">戻って選び直す</button>' +
-      '<button class="btn-sm" style="border:1px solid #f59e0b;color:#92400e;background:#fff;border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer" onclick="cbSeatForceDo()">&#9888; ' + esc(forceLabel || 'このまま登録') + '</button>' +
-    '</div>';
-  var ex = document.getElementById('modal-cbseat');
-  if (ex) ex.remove();
-  var modal = document.createElement('div');
-  modal.id = 'modal-cbseat';
-  modal.className = 'modal-overlay';
-  modal.onclick = function(e){ if (e.target === modal) closeModal('modal-cbseat'); };
-  modal.innerHTML =
-    '<div class="modal" style="max-width:560px;width:92vw">' +
-    '<div class="modal-header"><span>&#9888; 定員（' + CB_SEAT_LIMIT + '人）に達します（' + rows.length + '件）</span>' +
-    '<span class="modal-close" onclick="closeModal(\'modal-cbseat\')">&#215;</span></div>' +
-    '<div class="modal-body">' + body + '</div></div>';
-  document.body.appendChild(modal);
-  openModal('modal-cbseat');
-}
-function cbSeatForceDo() {
-  var fn = _cbSeatOnForce;
-  _cbSeatOnForce = null;
-  closeModal('modal-cbseat');
-  if (typeof fn === 'function') fn();
-}
 /* 日付の見せ方：8/28(金) 18:40〜20:00 北久里浜 */
 function cbSeatWhen_(iso, kt, cr) {
   var d = '', yb = '';
@@ -8023,7 +7998,7 @@ function onAbsKomaChange() {
 
 var _absenceModalData = {};
 
-function submitAbsence(mode) {
+function submitAbsence(mode, force) {   // force＝確認の窓で「それでも確定」を押したあと
   var d = _absenceModalData;
   if (!d.studentName) return;
   var studentUrl = localStorage.getItem(GAS_STUDENT_URL_KEY) || '';
@@ -8083,17 +8058,11 @@ function submitAbsence(mode) {
     // この経路（欠席と振替日を同時に登録する）が素通りしていた。定員チェックは4入口すべてに
     // 入れたのに、重なりチェックは1入口だけになっていた＝入口の対称チェック漏れ。
     // ★新しく「振替先を決められる画面」を作ったら、必ずここと同じゲートを通すこと。
-    if (!_absSubForced) {
-      var _ag = subGate_(d.studentName, subDate, subKoma, subCr, '');
-      if (_ag.conflicts.length || _ag.noKoma) {
-        subGateAsk_(d.studentName, subDate, subKoma, subCr, _ag, function() {
-          _absSubForced = true;
-          submitAbsence('A');
-        });
-        return;
-      }
+    // 2026-12-25：休校日を足し、抜けていた定員も見る。判定も窓も振替タブと同じもの
+    if (!force) {
+      var _aw = cbSlotWhys_(d.studentName, subDate, subKoma, subCr, d.courseName, subGate_(d.studentName, subDate, subKoma, subCr, ''));
+      if (_aw.length) { cbAsk_({ who: cbWho_(d.studentName, subDate, subKoma, subCr), whys: _aw, ok: 'それでもこの日時で確定する', onOk: function() { submitAbsence('A', true); } }); return; }
     }
-    _absSubForced = false;
 
     var record = {
       studentName:          d.studentName,
@@ -8254,10 +8223,7 @@ function absTaskMemo_(d, userMemo) {
   return userMemo ? pre + '\n' + userMemo : pre;
 }
 
-var _subSeatForced = false;   // 定員の確認で「このまま確定」を選んだ直後だけ true（2026-08-26）
-var _subConfForced = false;   // 重なりの確認で「それでも確定」を選んだ直後だけ true（2026-08-28）
-var _absSubForced  = false;   // 欠席登録モーダル（振替日も同時に決める経路）で強行を選んだ直後だけ true（2026-08-28）
-function saveSubstitute(recordId, uid) {
+function saveSubstitute(recordId, uid, force) {   // force＝確認の窓で「それでも確定」を押したあと
   var studentUrl = localStorage.getItem(GAS_STUDENT_URL_KEY) || '';
   if (!studentUrl) { miniToast('⚠️ GAS URLが未設定です'); return; }
 
@@ -8284,31 +8250,11 @@ function saveSubstitute(recordId, uid) {
 
   // 川上さん確定(2026-08-28)：振替先が通常コマ・テスト対策・自習・ほかの振替と時間で重なるときは確認を出す。
   // これまで対策を入れるときしか重なりを見ておらず、片側だけの防止になっていた。強行は残す。
-  if (!_subConfForced) {
-    var _sg = subGate_(rec.studentName, subDate, subKoma, subCr, recordId);
-    if (_sg.conflicts.length || _sg.noKoma) {
-      subGateAsk_(rec.studentName, subDate, subKoma, subCr, _sg, function() {
-        _subConfForced = true;
-        saveSubstitute(recordId, uid);
-      });
-      return;
-    }
+  // 川上さん確定(2026-08-26)：定員（CB_SEAT_LIMIT人）に達するときも確認。2026-12-24：休校日も。理由が重なっても窓は1枚
+  if (!force) {
+    var _sw = cbSlotWhys_(rec.studentName, subDate, subKoma, subCr, rec.absenceCourse, subGate_(rec.studentName, subDate, subKoma, subCr, recordId));
+    if (_sw.length) { cbAsk_({ who: cbWho_(rec.studentName, subDate, subKoma, subCr), whys: _sw, ok: 'それでもこの日時で確定する', onOk: function() { saveSubstitute(recordId, uid, true); } }); return; }
   }
-
-  // 川上さん確定(2026-08-26)：振替先が定員（CB_SEAT_LIMIT人）に達するときは確認を出す（強行は可）
-  if (!_subSeatForced) {
-    var _sc = cbSeatCheck_(subCr, subKoma, subDate, [rec.studentName]);
-    if (_sc.over) {
-      cbSeatAsk_([{ who: rec.studentName, when: cbSeatWhen_(subDate, subKoma, subCr), before: _sc.before, after: _sc.after }],
-        'このまま確定', function() {
-          _subSeatForced = true;
-          try { saveSubstitute(recordId, uid); } finally { _subSeatForced = false; }
-        });
-      return;
-    }
-  }
-  _subSeatForced = false;
-  _subConfForced = false;
 
   // 楽観的UI
   var prev = { substituteDate: rec.substituteDate, substituteKomaTime: rec.substituteKomaTime, substituteClassroom: rec.substituteClassroom, status: rec.status };
@@ -10172,22 +10118,24 @@ function openKoushuStudentEdit(studentId, studentName, periodId, _loaded) {
           //  押し戻せることが画面から分からなくなる（案3は「空」で出す・機能仕様書 §8-2-3）。
           var _noK = (_kseCheck && !isOn && !jOff) ? (!tkKomaOnDay_(_kseCr, ds, kf) && !tkSubstituteHere_(_kseS, ds, kf)) : false;
           var _cf = (_kseCheck && !isOn && !jOff) ? tkFaceConflicts_(_kseS, ds, kf) : [];
-          var _cfShort = _cf.length ? ({ '塾': '塾', 'CA': 'CA', '英検': '英', '演習回': '演', '受験特訓': '特', '振替': '振' }[_cf[0].label] || '済') : '';
+          // 休校日（2026-12-24 川上さん）：登録ずみのコマは触らない。講習の「⇒全」からも外れる
+          var _offD = (!isOn && !jOff) ? cbWhyOff_(_kseCr, ds, '塾') : null;
+          var _cfShort = _offD ? '休' : _cf.length ? ({ '塾': '塾', 'CA': 'CA', '英検': '英', '演習回': '演', '受験特訓': '特', '振替': '振' }[_cf[0].label] || '済') : '';
           // オンライン授業があるコマは「オン」と出す。
           // 川上さん確定(2026-09-30)：どんな種類でも元コマがあれば確認を出す。オンラインも押すと確認が出る（強行は可）
           var _onl = (_kseCheck && !isOn && !jOff && !_noK && !_cf.length) ? tkOnlineKomas_(_kseS, ds, kf) : [];
           var _ybS = YOUBI_MAP[new Date(ds + 'T00:00:00').getDay()];
-          var _tip = _noK ? ((_kseCr || '所属教室') + 'の' + _ybS + '曜に ' + kf + ' のコマはありません' + (_cf.length ? '\n（この時間には ' + tkConflictText_(_cf) + ' があります）' : '') + '\nクリックすると、承知のうえで登録するか確認が出ます')
+          var _tip = _offD ? (_offD.text + '\nクリックすると、承知のうえで登録するか確認が出ます') : _noK ? ((_kseCr || '所属教室') + 'の' + _ybS + '曜に ' + kf + ' のコマはありません' + (_cf.length ? '\n（この時間には ' + tkConflictText_(_cf) + ' があります）' : '') + '\nクリックすると、承知のうえで登録するか確認が出ます')
                    : _cf.length ? (ds + '（' + _ybS + '）はすでに対面授業があります\n' + tkConflictText_(_cf) + '\nクリックすると、承知のうえで登録するか確認が出ます')
                    : _onl.length ? ('この時間はオンライン授業です（' + tkConflictText_(_onl) + '）\nクリックすると、承知のうえで登録するか確認が出ます')
                    : '';
           gridHtml += '<td' + (ds === _kseToday ? ' class="kse-today-td"' : '') + ' style="padding:3px 5px;text-align:center;border-bottom:1px solid var(--border)">' +
-            '<button class="kse-cell-btn' + (isOn ? ' kse-cell-on' : '') + (((aRec2 && aRec2.type === 'jishu') || jOn) ? ' kse-cell-jishu' : '') + (_cf.length && !_noK ? ' kse-cell-lock' : '') + (_noK ? ' kse-cell-nokoma' : '') + (_onl.length ? ' kse-cell-onl' : '') + '"' +
+            '<button class="kse-cell-btn' + (isOn ? ' kse-cell-on' : '') + (((aRec2 && aRec2.type === 'jishu') || jOn) ? ' kse-cell-jishu' : '') + ((_offD || (_cf.length && !_noK)) ? ' kse-cell-lock' : _noK ? ' kse-cell-nokoma' : _onl.length ? ' kse-cell-onl' : '') + '"' +
             (jRes && jRes.row ? ' data-jid="' + esc(jRes.row.id) + '" data-jkind="' + esc(jRes.row.kind || '') + '" data-jcr="' + esc(jRes.row.classroom || '') + '" data-jvf="' + esc(jRes.row.validFrom || '') + '" data-jvt="' + esc(jRes.row.validTo || '') + '" data-jmemo="' + esc(jRes.row.memo || '') + '"' : '') +
             (_normalMode ? ' data-jm="1"' : '') +
             (jRes && jRes.off ? ' data-joff="' + esc(jRes.off.id) + '" data-jbase="' + esc((jRes.base && jRes.base.id) || '') + '" data-jkind="' + esc((jRes.base && jRes.base.kind) || '') + '" data-jcr="' + esc((jRes.base && jRes.base.classroom) || '') + '"' : '') +
             (_cf.length ? ' data-conf="' + esc(tkConflictText_(_cf)) + '"' : _onl.length ? ' data-conf="' + esc(tkConflictText_(_onl)) + '" data-onlconf="1"' : '') +
-            (_noK ? ' data-nokoma="1"' : '') +
+            (_noK ? ' data-nokoma="1"' : '') + (_offD ? ' data-off="1"' : '') +
             (_tip ? ' data-tooltip="' + esc(_tip) + '"' : '') +
             ' data-ds="' + esc(ds) + '" data-kf="' + esc(kf) + '"' +
             ' data-aid="' + esc(aid) + '"' +
@@ -10196,8 +10144,8 @@ function openKoushuStudentEdit(studentId, studentName, periodId, _loaded) {
             ' data-sname="' + esc(studentName) + '"' +
             ' data-hcr="' + esc(_kseCr) + '"' +
             ' data-pid="' + esc(periodId) + '"' +
-            (_noK ? ' onclick="kseNoKomaAsk(this)">&minus;'
-             : _cf.length ? ' onclick="kseForceAsk(this)">' + _cfShort
+            (_offD || (_cf.length && !_noK) ? ' onclick="kseForceAsk(this)">' + _cfShort
+             : _noK ? ' onclick="kseForceAsk(this)">&minus;'
              : _onl.length ? ' onclick="kseForceAsk(this)">オン'
              : ' onclick="kseToggleCell(this)">' + (isOn ? '&#10003;' : '')) +
             '</button></td>';
@@ -10334,102 +10282,29 @@ function kseUpdateWeekCounts_() {
 }
 
 // セルトグル（個別編集モーダル）- data属性からIDを取得
-/* 対面授業と重なるコマを押したとき（川上さん確定 2026-08-25）
- * ふだんは入れないが、元データを直すのが間に合わないときのために「それでも登録する」を残す。 */
-function kseForceAsk(btn) {
-  var ds = btn.dataset.ds || '', kf = btn.dataset.kf || '', nm = btn.dataset.sname || '';
-  var yb = ds ? YOUBI_MAP[new Date(ds + 'T00:00:00').getDay()] : '';
-  // 2026-09-19：通常期の自習カレンダーから開いたときは「対策」ではなく「自習」と出す
-  var _jm = (btn.dataset.jm === '1');
-  var _onlC = (btn.dataset.onlconf === '1');   // 2026-09-30：重なる元コマがオンラインだけ
-  var _what = _jm ? '自習' : '対策';
-  var body =
-    '<p style="font-size:13px;margin:0 0 8px"><b>' + esc(nm) + '</b>さん　' + esc(ds) + '（' + esc(yb) + '） ' + esc(kf) + '</p>' +
-    '<div style="border:1px solid #fecaca;background:#fff5f5;border-radius:6px;padding:8px 10px;font-size:12px">すでに ' + esc(btn.dataset.conf || '') + ' があります。</div>' +
-    '<p style="font-size:12px;color:var(--text-muted);margin:8px 0 0">' + (_onlC
-      ? '登録すると、この時間は教室で' + _what + 'をする扱いになります。時間割では' + _what + 'のチップで出し、オンラインの欄の名前には横線を引きます。'
-      : _jm
-      ? '自習も席を使うので、対面授業と重なる時間にはふだん入れません。元データを直すのが間に合わないときだけ、承知のうえで登録できます。'
-      : 'テスト対策は追加コマなので、ふだんはここに入れません。元データを直すのが間に合わないときだけ、承知のうえで登録できます。') + '</p>' +
-    '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">' +
-      '<button class="btn-secondary" onclick="closeModal(\'modal-kseforce\')">やめる</button>' +
-      '<button class="btn-sm" style="border:1px solid #f59e0b;color:#92400e;background:#fff;border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer" onclick="kseForceDo()">&#9888; それでも' + (_jm ? '自習' : '対策') + 'として登録する</button>' +
-    '</div>';
-  _kseForceBtn = btn;
-  var ex = document.getElementById('modal-kseforce');
-  if (ex) ex.remove();
-  var modal = document.createElement('div');
-  modal.id = 'modal-kseforce';
-  modal.className = 'modal-overlay';
-  modal.onclick = function(e) { if (e.target === modal) closeModal('modal-kseforce'); };
-  modal.innerHTML =
-    '<div class="modal" style="max-width:520px;width:92vw">' +
-    '<div class="modal-header"><span>&#9888; このコマは' + (_onlC ? 'オンライン授業' : '対面授業') + 'と重なります</span>' +
-    '<span class="modal-close" onclick="closeModal(\'modal-kseforce\')">&#215;</span></div>' +
-    '<div class="modal-body">' + body + '</div></div>';
-  document.body.appendChild(modal);
-  openModal('modal-kseforce');
-}
-var _kseForceBtn = null;
+/* 休校日／その曜日に無いコマ／元のコマと重なるコマを押したとき（川上さん確定 2026-08-25・08-28・12-24）
+ * ふだんは入れないが、元データを直すのが間に合わないときや臨時で教室を開ける日のために「それでも登録する」を残す。 */
 var _kseJishuMode = false;   // 1名カレンダーを通常期の自習として開いているか（2026-09-19）
-var _kseSeatForced = false;   // 定員の確認で「このまま保存」を選んだ直後だけ true（2026-08-26）
-function kseForceDo() {
-  var btn = _kseForceBtn;
-  closeModal('modal-kseforce');
-  if (!btn) return;
-  btn.classList.remove('kse-cell-lock');
-  btn.classList.add('kse-cell-forced');
-  btn.setAttribute('onclick', 'kseToggleCell(this)');
-  btn.onclick = null;
-  btn.innerHTML = '';
-  kseToggleCell(btn);
-  _kseForceBtn = null;
+function kseForceAsk(btn) {
+  var D = btn.dataset, ds = D.ds || '', kf = D.kf || '', cr = D.hcr || '';
+  var what = D.jm === '1' ? '自習' : D.pid && ((_koushuPeriods || []).filter(function(p) { return p.id === D.pid; })[0] || {}).type !== 'test' ? '講習' : '対策';   // 2026-09-19：自習の画面では「自習」と出す
+  var whys = [D.off === '1' ? cbWhyOff_(cr, ds, '塾') : null, D.nokoma === '1' ? cbWhyNoKoma_(cr || '所属教室', ds) : null];
+  if (D.conf) {
+    var c = cbWhyConf_(D.conf, D.onlconf === '1'
+      ? '登録すると、この時間は教室で' + what + 'をする扱いになります。時間割では' + what + 'のチップで出し、オンラインの欄の名前には横線を引きます。'
+      : '元データを直すのが間に合わないときだけ、承知のうえで登録してください。');
+    c.head = (D.onlconf === '1' ? 'オンライン授業' : '対面授業') + 'と重なります';
+    whys.push(c);
+  }
+  cbAsk_({ who: cbWho_(D.sname, ds, kf, cr), whys: whys.filter(Boolean), back: 'やめる', ok: 'それでも' + what + 'として登録する', onOk: function() { cbCellForce_(btn); kseToggleCell(btn); } });
 }
-
-/* その曜日に実在しないコマ枠を押したとき（川上さん確定 2026-08-28）
- * ふだんは入れないが、臨時で教室を開ける日のために「それでも登録する」を残す。 */
-function kseNoKomaAsk(btn) {
-  var ds = btn.dataset.ds || '', kf = btn.dataset.kf || '', nm = btn.dataset.sname || '', cr = btn.dataset.hcr || '';
-  var yb = ds ? YOUBI_MAP[new Date(ds + 'T00:00:00').getDay()] : '';
-  // 2026-09-19：通常期の自習カレンダーから開いたときは「対策」ではなく「自習」と出す
-  var _jm = (btn.dataset.jm === '1');
-  var body =
-    '<p style="font-size:13px;margin:0 0 8px"><b>' + esc(nm) + '</b>さん　' + esc(ds) + '（' + esc(yb) + '） ' + esc(kf) + '</p>' +
-    '<div style="border:1px solid #e5e7eb;background:#f8fafc;border-radius:6px;padding:8px 10px;font-size:12px">' +
-      esc(cr || '所属教室') + 'の' + esc(yb) + '曜に、この時間のコマはありません。</div>' +
-    (btn.dataset.conf ? '<div style="border:1px solid #fecaca;background:#fff5f5;border-radius:6px;padding:8px 10px;font-size:12px;margin-top:6px">なお、この時間には ' + esc(btn.dataset.conf) + ' があります。</div>' : '') +
-    '<p style="font-size:12px;color:var(--text-muted);margin:8px 0 0">ふだんはここに' + (_jm ? '自習' : '対策') + 'を入れません。臨時で教室を開けるときだけ、承知のうえで登録できます。</p>' +
-    '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">' +
-      '<button class="btn-secondary" onclick="closeModal(\'modal-kseforce\')">やめる</button>' +
-      '<button class="btn-sm" style="border:1px solid #f59e0b;color:#92400e;background:#fff;border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer" onclick="kseNoKomaDo()">&#9888; それでも' + (_jm ? '自習' : '対策') + 'として登録する</button>' +
-    '</div>';
-  _kseForceBtn = btn;
-  var ex = document.getElementById('modal-kseforce');
-  if (ex) ex.remove();
-  var modal = document.createElement('div');
-  modal.id = 'modal-kseforce';
-  modal.className = 'modal-overlay';
-  modal.onclick = function(e) { if (e.target === modal) closeModal('modal-kseforce'); };
-  modal.innerHTML =
-    '<div class="modal" style="max-width:520px;width:92vw">' +
-    '<div class="modal-header"><span>&#9888; この曜日にこのコマはありません</span>' +
-    '<span class="modal-close" onclick="closeModal(\'modal-kseforce\')">&#215;</span></div>' +
-    '<div class="modal-body">' + body + '</div></div>';
-  document.body.appendChild(modal);
-  openModal('modal-kseforce');
-}
-function kseNoKomaDo() {
-  var btn = _kseForceBtn;
-  closeModal('modal-kseforce');
-  if (!btn) return;
-  btn.classList.remove('kse-cell-nokoma');
+/* 承知のうえで選んだセルを、ふつうに押せるセルにする（1名カレンダー・まとめて登録） */
+function cbCellForce_(btn) {
+  btn.classList.remove('kse-cell-lock', 'kse-cell-nokoma');
   btn.classList.add('kse-cell-forced');
-  delete btn.dataset.nokoma;
-  btn.setAttribute('onclick', 'kseToggleCell(this)');
-  btn.onclick = null;
+  delete btn.dataset.nokoma; delete btn.dataset.off;
+  btn.setAttribute('onclick', btn.classList.contains('bulk-cal-cell') ? 'bulkCalToggle(this)' : 'kseToggleCell(this)');
   btn.innerHTML = '';
-  kseToggleCell(btn);
-  _kseForceBtn = null;
 }
 
 
@@ -10505,37 +10380,6 @@ function jpFindStu_(key) {
 
 /* 2026-11-08：［＋自習］の画面は作り直した（下の「自習の画面」jx〜）。古い jp 版（jpRender_ / jpSave）は backup\20261108_自習の画面を作り直す前 にある */
 
-/* 承知のうえで登録するか確認（対面授業と重なる／その曜日にコマが無い） */
-var _jpConfCb = null;
-function jpConfirmAsk_(rows, cb) {
-  _jpConfCb = cb;
-  var ex = document.getElementById('modal-jpconf');
-  if (ex) ex.remove();
-  var m = document.createElement('div');
-  m.id = 'modal-jpconf';
-  m.className = 'modal-overlay';
-  m.innerHTML =
-    '<div class="modal" style="max-width:92vw;width:540px">' +
-    '<div class="modal-header"><span>&#9888; このまま登録しますか</span>' +
-      '<span class="modal-close" onclick="closeModal(\'modal-jpconf\')">&times;</span></div>' +
-    '<div class="modal-body">' +
-      '<div style="border:1px solid #fecaca;background:#fff5f5;border-radius:6px;padding:8px 10px;font-size:12.5px">' +
-      rows.map(function(r) { return '<div><b>' + esc(r.who) + '</b>　' + esc(r.why) + '</div>'; }).join('') +
-      '</div>' +
-      '<p style="font-size:12px;color:var(--text-muted);margin:8px 0 0">自習は追加コマなので、元のコマがある時間にはふだん入れません。オンライン授業の時間に教室で自習するときや、元データを直すのが間に合わないときは、承知のうえで登録できます。オンラインと重なった子は、時間割では自習のチップで出し、オンラインの欄の名前に横線を引きます。</p>' +
-      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">' +
-        '<button class="btn-secondary" onclick="closeModal(\'modal-jpconf\')">やめる</button>' +
-        '<button class="btn-sm" style="border:1px solid #f59e0b;color:#92400e;background:#fff;border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer" onclick="jpConfirmDo_()">&#9888; それでも登録する</button>' +
-      '</div></div></div>';
-  document.body.appendChild(m);
-  openModal('modal-jpconf');
-}
-function jpConfirmDo_() {
-  closeModal('modal-jpconf');
-  var cb = _jpConfCb; _jpConfCb = null;
-  if (cb) cb();
-}
-
 
 /* =====================================================================
  * 自習の画面（［＋自習］と「自習」タブの［変える］）【2026-11-08 川上さん確定・モックで決めた形】
@@ -10578,7 +10422,7 @@ function jxOccAll_(L) {
   }
   return { days: out, x: x };
 }
-function jxFut_(L) { var t = getTodayStr(); return jxOccAll_(L).days.filter(function(d) { return d >= t; }); }
+function jxFut_(L) { var t = getTodayStr(); return jxOccAll_(L).days.filter(function(d) { return d >= t && (L.rep === 'dates' || kdOpen_(L.cr, d, 'juku')); }); }
 
 function jxNewLine_() {
   var O = _jx.open, dk = {}; dk[O.iso] = O.kt;
@@ -10689,6 +10533,9 @@ function jxStuWarn_(key, L, no) {
   });
   Object.keys(hit).forEach(function(t) { out.push(pre + t + 'と重なる ' + jxList_(hit[t])); });
   if (nok.length) out.push(pre + 'その曜日にこのコマが無い ' + jxList_(nok));
+  // 休校日（2026-12-24 川上さん）。日付で選んだ分だけ。毎週の分は、休校日には来ない扱いなので下の jxFut_ で外れている
+  var off = days.filter(function(d) { return !kdOpen_(L.cr, d, 'juku'); });
+  if (off.length) out.push(pre + '休校日 ' + jxList_(off));
   jxLines_(key).forEach(function(M, j) {
     if (M === L || M.del || j + 1 >= no || M.cr !== L.cr) return;
     var d2 = jxFut_(M), dup = days.filter(function(d) { return d2.indexOf(d) >= 0 && jxKtOf_(M, d) === jxKtOf_(L, d); });
@@ -10956,8 +10803,7 @@ function jxRender_() {
 }
 
 /* 登録：足すのが先、消すのが後 */
-var _jxForced = false;
-function jxSave() {
+function jxSave(force) {   // force＝確認の窓で「それでも登録」を押したあと
   var S = _jx; if (!S) return;
   var url = localStorage.getItem(GAS_STUDENT_URL_KEY) || '';
   if (!url) { miniToast('GAS URLが未設定です'); return; }
@@ -10972,7 +10818,7 @@ function jxSave() {
       if (st === 'saved') return;
       if (st === 'del') { if (L.jid) dels.push(L.jid); return; }
       // 注意が出ている予定は、登録の前にまとめて確かめる（強行は残す）
-      jxStuWarn_(k, L, i + 1).concat(jxSeatWarn_(k, L, i + 1, am)).forEach(function(x) { conf.push({ who: s.name, why: x }); });
+      jxStuWarn_(k, L, i + 1).concat(jxSeatWarn_(k, L, i + 1, am)).forEach(function(x) { conf.push('<b>' + esc(s.name) + '</b>　' + esc(x)); });
       var base = { studentId: s.sid || '', studentName: s.name || '', classroom: L.cr, targetId: '', memo: memoOut_(L), updatedBy: by };
       if (L.rep === 'dates') {
         var ds = L.dates.slice().sort().filter(function(d) { return !jishuHiddenDate_(d); });
@@ -10988,8 +10834,10 @@ function jxSave() {
     });
   });
   if (!saves.length && !dels.length) { miniToast('変更はありません'); return; }
-  if (conf.length && !_jxForced) { jpConfirmAsk_(conf, function() { _jxForced = true; try { jxSave(); } finally { _jxForced = false; } }); return; }
-  _jxForced = false;
+  if (conf.length && force !== true) {
+    cbAsk_({ whys: [{ head: 'このまま登録しますか', tone: 'red', rows: conf, note: 'オンライン授業と重なった子は、時間割では自習のチップで出し、オンラインの欄の名前に横線を引きます。' }], back: 'やめる', ok: 'それでも登録する', onOk: function() { jxSave(true); } });
+    return;
+  }
   var btn = document.getElementById('jx-save-btn'); if (btn) { btn.disabled = true; btn.textContent = '登録中...'; }
   var from = S.single ? '自習の一覧' : '＋自習の画面';
   function fail_(msg) { if (btn) { btn.disabled = false; btn.textContent = '登録'; } miniToast(msg); }
@@ -11552,7 +11400,7 @@ function kseUpdateCountBadgeLocal(studentId, studentName, periodId) {
   }
 }
 
-function kseSave(studentId, studentName, periodId) {
+function kseSave(studentId, studentName, periodId, force) {   // force＝確認の窓で「このまま保存」を押したあと
   var url = localStorage.getItem(GAS_STUDENT_URL_KEY) || '';
   if (!url) { miniToast('GAS URLが未設定です'); return; }
   var period = _koushuPeriods.find(function(p){ return p.id === periodId; });
@@ -11733,21 +11581,17 @@ function kseSave(studentId, studentName, periodId) {
   }
 
   // 川上さん確定(2026-08-26)：入れた結果 CB_SEAT_LIMIT 人以上になるコマは確認を出す（強行は可）
-  if (toAdd.length && !_kseSeatForced) {
-    var _seatRows = [];
+  if (toAdd.length && !force) {
+    var _seatRows = [], _offRows = [];
     toAdd.forEach(function(t) {
-      var _r = cbSeatCheck_(t.data.classroom, t.data.komaTime, t.data.date, [t.data.studentName]);
-      if (_r.over) _seatRows.push({ who: t.data.studentName, when: cbSeatWhen_(t.data.date, t.data.komaTime, t.data.classroom), before: _r.before, after: _r.after });
+      var _r = cbSeatCheck_(t.data.classroom, t.data.komaTime, t.data.date, [t.data.studentName]), _w = cbSeatWhen_(t.data.date, t.data.komaTime, t.data.classroom);
+      if (_r.over) _seatRows.push({ who: t.data.studentName, when: _w, before: _r.before, after: _r.after });
+      // セルを押したときの確認は所属教室で見ている。教室を変えた分だけ、ここで休校日を見る
+      if (t.data.classroom !== t.btn.dataset.hcr && cbWhyOff_(t.data.classroom, t.data.date, '塾')) _offRows.push(esc(_w));
     });
-    if (_seatRows.length) {
-      cbSeatAsk_(_seatRows, 'このまま保存', function() {
-        _kseSeatForced = true;
-        try { kseSave(studentId, studentName, periodId); } finally { _kseSeatForced = false; }
-      });
-      return;
-    }
+    var _kw = [_offRows.length ? { head: '休校日です', tone: 'off', rows: _offRows } : null, _seatRows.length ? cbWhySeat_(_seatRows) : null].filter(Boolean);
+    if (_kw.length) { cbAsk_({ who: '<b>' + esc(studentName) + '</b>さん', whys: _kw, ok: 'このまま保存', onOk: function() { kseSave(studentId, studentName, periodId, true); } }); return; }
   }
-  _kseSeatForced = false;
 
   // スピナー表示
   var saveBtn = document.getElementById('kse-save-btn');
@@ -12057,10 +11901,10 @@ document.addEventListener('drop', function(e) {
 
   // 川上さん確定(2026-08-26)：移動先が定員（CB_SEAT_LIMIT人）に達するときは確認を出す（強行は可）
   var _dcCr = newClassroom || a.classroom;
-  var _dc = cbSeatCheck_(_dcCr, newKoma, newDate, [a.studentName]);
-  if (_dc.over) {
-    cbSeatAsk_([{ who: a.studentName, when: cbSeatWhen_(newDate, newKoma, _dcCr), before: _dc.before, after: _dc.after }],
-      'このまま移動', function() { ddMoveAssign_(a, newDate, newKoma, newClassroom); });
+  var _dw = cbSlotWhys_(a.studentName, newDate, newKoma, _dcCr, '塾');
+  if (newDate === _ddOriginDate && _dcCr === a.classroom) _dw = _dw.filter(function(w) { return w.tone !== 'off'; });   // 同じ日の中で動かすだけなら、休校日はもう聞かない
+  if (_dw.length) {
+    cbAsk_({ who: cbWho_(a.studentName, newDate, newKoma, _dcCr), whys: _dw, ok: 'このまま移動', onOk: function() { ddMoveAssign_(a, newDate, newKoma, newClassroom); } });
     return;
   }
   ddMoveAssign_(a, newDate, newKoma, newClassroom);
@@ -12303,45 +12147,10 @@ function bulkToggleRow(kf) {
 }
 
 /* 一括登録カレンダーで、その曜日に実在しないコマ枠を押したとき（川上さん確定 2026-08-28） */
-var _bulkNoKomaBtn = null;
 function bulkNoKomaAsk(btn) {
-  var ds = btn.dataset.ds || '', kf = btn.dataset.kf || '';
-  var yb = ds ? YOUBI_MAP[new Date(ds + 'T00:00:00').getDay()] : '';
-  var body =
-    '<p style="font-size:13px;margin:0 0 8px">' + esc(ds) + '（' + esc(yb) + '） ' + esc(kf) + '</p>' +
-    '<div style="border:1px solid #e5e7eb;background:#f8fafc;border-radius:6px;padding:8px 10px;font-size:12px">' +
-      'どちらの教室にも、' + esc(yb) + '曜のこの時間のコマはありません。</div>' +
-    '<p style="font-size:12px;color:var(--text-muted);margin:8px 0 0">ふだんはここに対策を入れません。臨時で教室を開けるときだけ、承知のうえで選べます。</p>' +
-    '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">' +
-      '<button class="btn-secondary" onclick="closeModal(\'modal-bulknokoma\')">やめる</button>' +
-      '<button class="btn-sm" style="border:1px solid #f59e0b;color:#92400e;background:#fff;border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer" onclick="bulkNoKomaDo()">&#9888; それでも選ぶ</button>' +
-    '</div>';
-  _bulkNoKomaBtn = btn;
-  var ex = document.getElementById('modal-bulknokoma');
-  if (ex) ex.remove();
-  var modal = document.createElement('div');
-  modal.id = 'modal-bulknokoma';
-  modal.className = 'modal-overlay';
-  modal.onclick = function(e) { if (e.target === modal) closeModal('modal-bulknokoma'); };
-  modal.innerHTML =
-    '<div class="modal" style="max-width:520px;width:92vw">' +
-    '<div class="modal-header"><span>&#9888; この曜日にこのコマはありません</span>' +
-    '<span class="modal-close" onclick="closeModal(\'modal-bulknokoma\')">&#215;</span></div>' +
-    '<div class="modal-body">' + body + '</div></div>';
-  document.body.appendChild(modal);
-  openModal('modal-bulknokoma');
-}
-function bulkNoKomaDo() {
-  var btn = _bulkNoKomaBtn;
-  closeModal('modal-bulknokoma');
-  if (!btn) return;
-  btn.classList.remove('kse-cell-nokoma');
-  btn.classList.add('kse-cell-forced');
-  btn.setAttribute('onclick', 'bulkCalToggle(this)');
-  btn.onclick = null;
-  btn.innerHTML = '';
-  bulkCalToggle(btn);
-  _bulkNoKomaBtn = null;
+  var ds = btn.dataset.ds || '', w = cbWhyNoKoma_('どちらの教室', ds);
+  w.text = 'どちらの教室にも、' + YOUBI_MAP[new Date(ds + 'T00:00:00').getDay()] + '曜のこの時間のコマはありません。';
+  cbAsk_({ who: cbWho_('', ds, btn.dataset.kf || '', ''), whys: [w], back: 'やめる', ok: 'それでも選ぶ', onOk: function() { cbCellForce_(btn); bulkCalToggle(btn); } });
 }
 
 function bulkCalToggle(btn) {
@@ -12352,71 +12161,25 @@ function bulkCalToggle(btn) {
   if (el) el.textContent = cnt + 'セル選択中';
 }
 
-/* 一括登録の確認ダイアログ（重複＋定員）
- * 2026-08-25：対面授業と重なるコマ（__conf）
- * 2026-08-26：入れると定員 CB_SEAT_LIMIT 人以上になるコマ（__seat）を追加
- * 「戻って選び直す」「問題のあるコマを外して登録」「全部登録（強行）」の3択。
- * 選択後は同じ submitKoushuBulkAssign を _tkBulkMode 付きで呼び直す（画面の選択状態はそのまま使う）。 */
+/* まとめて登録の確認（元のコマとの重なり __conf・定員 __seat・休校日 __off）。戻る／該当を外して登録／全部登録（強行）の3択。
+ * 選んだあとは同じ submitKoushuBulkAssign を mode 付きで呼び直す（画面の選択状態はそのまま使う）。 */
+function tkBad_(a) { return a.__conf || a.__seat || a.__off; }
 function tkShowBulkConflictDialog_(assignments, periodId) {
-  var total    = assignments.length;
-  var confList = assignments.filter(function(a){ return a.__conf; });
-  var seatList = assignments.filter(function(a){ return a.__seat; });
-  var badCount = assignments.filter(function(a){ return a.__conf || a.__seat; }).length;
-  function when_(a) {
-    var d = a.date ? a.date.slice(5).replace('-', '/') : '';
-    var yb = a.date ? YOUBI_MAP[new Date(a.date + 'T00:00:00').getDay()] : '';
-    return esc(d) + '(' + esc(yb) + ') ' + esc(a.komaTime || '');
+  var total = assignments.length, bad = assignments.filter(tkBad_).length;
+  function why_(key, head, tone, lead, tail) {
+    var l = assignments.filter(function(a) { return a[key]; });
+    return l.length ? { head: head + ' ' + l.length + '件', tone: tone, lead: '<b>' + head + '</b>　' + l.length + '件' + (lead ? '<br><span>' + lead + '</span>' : ''),
+      rows: l.map(function(a) { return '<b>' + esc(a.studentName || '') + '</b>　' + esc(cbSeatWhen_(a.date, a.komaTime, a.classroom)) + tail(a); }) } : null;
   }
-  var sec = '';
-  if (confList.length) {
-    sec += '<p style="font-size:13px;margin:0 0 6px"><b>すでに元のコマがあるコマ</b>　' + confList.length + '件<br>' +
-      '<span style="font-size:12px;color:var(--text-muted)">テスト対策は追加コマです。オンライン授業のコマも含みます（登録すると対策・自習が勝ち、オンラインは横線で表示）。</span></p>' +
-      '<div style="border:1px solid #fecaca;background:#fff5f5;border-radius:6px;padding:8px 10px;max-height:200px;overflow-y:auto;margin-bottom:10px">' +
-      confList.map(function(a) {
-        return '<div style="font-size:12px;padding:3px 0;border-bottom:1px dashed #fecaca">' +
-          '<b>' + esc(a.studentName || '') + '</b>　' + when_(a) + '　／　すでに ' + esc(a.__conf || '') + '</div>';
-      }).join('') + '</div>';
-  }
-  if (seatList.length) {
-    sec += '<p style="font-size:13px;margin:0 0 6px"><b>定員（' + CB_SEAT_LIMIT + '人）に達するコマ</b>　' + seatList.length + '件<br>' +
-      '<span style="font-size:12px;color:var(--text-muted)">オンラインと欠席は数えていません。</span></p>' +
-      '<div style="border:1px solid #fed7aa;background:#fffbeb;border-radius:6px;padding:8px 10px;max-height:200px;overflow-y:auto;margin-bottom:10px">' +
-      seatList.map(function(a) {
-        return '<div style="font-size:12px;padding:3px 0;border-bottom:1px dashed #fed7aa">' +
-          '<b>' + esc(a.studentName || '') + '</b>　' + when_(a) + '　／　この子を入れて <b style="color:#b45309">' + a.__seat + '人</b></div>';
-      }).join('') + '</div>';
-  }
-  var body = sec +
-    '<p style="font-size:12px;color:var(--text-muted);margin:8px 0 0">登録予定 ' + total + ' 件のうち ' + badCount + ' 件が該当します。</p>' +
-    '<div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:12px">' +
-      '<button class="btn-secondary" onclick="closeModal(\'modal-tkconf\')">戻って選び直す</button>' +
-      '<button class="btn-sm" style="border:1px solid #f59e0b;color:#92400e;background:#fff;border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer" onclick="tkBulkAnswer(\'force\',\'' + esc(periodId) + '\')">&#9888; そのまま ' + total + '件を登録（強行）</button>' +
-      '<button class="btn-primary" onclick="tkBulkAnswer(\'skip\',\'' + esc(periodId) + '\')">該当を外して ' + (total - badCount) + '件を登録</button>' +
-    '</div>';
-  var head = [];
-  if (confList.length) head.push('元のコマと重なる ' + confList.length + '件');
-  if (seatList.length) head.push('定員に達する ' + seatList.length + '件');
-  var ex = document.getElementById('modal-tkconf');
-  if (ex) ex.remove();
-  var modal = document.createElement('div');
-  modal.id = 'modal-tkconf';
-  modal.className = 'modal-overlay';
-  modal.onclick = function(e) { if (e.target === modal) closeModal('modal-tkconf'); };
-  modal.innerHTML =
-    '<div class="modal" style="max-width:640px;width:92vw">' +
-    '<div class="modal-header"><span>&#9888; ' + esc(head.join(' ／ ')) + '</span>' +
-    '<span class="modal-close" onclick="closeModal(\'modal-tkconf\')">&#215;</span></div>' +
-    '<div class="modal-body" style="overflow-y:auto;max-height:calc(90vh - 90px)">' + body + '</div></div>';
-  document.body.appendChild(modal);
-  openModal('modal-tkconf');
-}
-function tkBulkAnswer(mode, periodId) {
-  _tkBulkMode = mode;
-  closeModal('modal-tkconf');
-  submitKoushuBulkAssign(periodId);
+  cbAsk_({ width: 640, who: '登録予定 ' + total + '件のうち ' + bad + '件が該当します。',
+    whys: [why_('__off', '休校日', 'off', '', function() { return ''; }),
+      why_('__conf', '元のコマと重なる', 'red', 'オンライン授業のコマも含みます（登録すると対策・自習が勝ち、オンラインは横線で表示）。', function(a) { return '　／　すでに ' + esc(a.__conf); }),
+      why_('__seat', '定員（' + CB_SEAT_LIMIT + '人）に達する', 'amber', 'オンラインと欠席は数えていません。', function(a) { return '　／　この子を入れて <b style="color:#b45309">' + a.__seat + '人</b>'; })].filter(Boolean),
+    ok: 'そのまま ' + total + '件を登録（強行）', onOk: function() { submitKoushuBulkAssign(periodId, 'force'); },
+    skip: { label: '該当を外して ' + (total - bad) + '件を登録', fn: function() { submitKoushuBulkAssign(periodId, 'skip'); } } });
 }
 
-function submitKoushuBulkAssign(periodId) {
+function submitKoushuBulkAssign(periodId, mode) {   // mode＝確認の窓の答え（'skip'｜'force'）
   var checkedCells = Array.from(document.querySelectorAll('.bulk-cal-cell.kse-cell-on'));
   var studentEls   = Array.from(document.querySelectorAll('.bulk-student-cb:checked'));
   if (checkedCells.length === 0) { miniToast('コマを選択してください'); return; }
@@ -12468,17 +12231,12 @@ function submitKoushuBulkAssign(periodId) {
   });
 
   // ── 対面授業と重なる／定員に達する。基本は止めて一覧を出し、外して登録／強行を選ばせる ──
-  var _tkConf = assignments.filter(function(a) { return a.__conf; });
-  var _tkSeat = assignments.filter(function(a) { return a.__seat; });
-  if ((_tkConf.length || _tkSeat.length) && _tkBulkMode !== 'force' && _tkBulkMode !== 'skip') {
-    tkShowBulkConflictDialog_(assignments, periodId);
-    return;
-  }
-  if (_tkBulkMode === 'skip') assignments = assignments.filter(function(a) { return !a.__conf && !a.__seat; });
-  var _tkForced = (_tkBulkMode === 'force') ? assignments.filter(function(a){ return a.__conf || a.__seat; }).length : 0;
-  _tkBulkMode = '';
-  // 内部フラグ（__conf / __seat）は必ず落としてから送る
-  assignments = assignments.map(function(a) { var o = {}; for (var k in a) { if (k !== '__conf' && k !== '__seat') o[k] = a[k]; } return o; });
+  assignments.forEach(function(a) { if (cbWhyOff_(a.classroom, a.date, '塾')) a.__off = 1; });   // 休校日（2026-12-24）
+  if (!mode && assignments.some(tkBad_)) { tkShowBulkConflictDialog_(assignments, periodId); return; }
+  if (mode === 'skip') assignments = assignments.filter(function(a) { return !tkBad_(a); });
+  var _tkForced = mode === 'force' ? assignments.filter(tkBad_).length : 0;
+  // 内部フラグ（__conf / __seat / __off）は必ず落としてから送る
+  assignments = assignments.map(function(a) { var o = {}; for (var k in a) { if (k.indexOf('__') !== 0) o[k] = a[k]; } return o; });
   /* 自習は自習割付へ分ける【2026-09-18・機能仕様書 §8-3】
    *  対策＝講習生徒割付（従来どおり）／自習＝自習割付（kind='single'・その日付で1行）。
    *  🚨 片方が失敗したら、成功したほうの件数と失敗したほうの理由を両方出す。
