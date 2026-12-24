@@ -12919,7 +12919,7 @@ var _tkCarry = {};        // 自動持越しを送っている最中のid（同�
 var _tkSyncAt = '';
 try { if (navigator.locks) navigator.locks.request('cb_tktab_' + _tkTab, function() { return new Promise(function() {}); }); } catch (e) {}
 
-function tkHM_() { var d = new Date(); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+function tkNowHM_() { var d = new Date(); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
 function tkOps_() {
   var m = {};
   try {
@@ -12979,7 +12979,7 @@ function tkSendNext_(done) {
     if ((r && r.success) || (gone && (op.kind === 'del' || op.kind === 'done'))) {
       tkDel_(op.key);
       _tkOk[op.id] = { at: Date.now(), kind: op.kind };
-      _tkFail = false; _tkFailN = 0; _tkSyncAt = tkHM_();
+      _tkFail = false; _tkFailN = 0; _tkSyncAt = tkNowHM_();
       try { tkAfterOk_(op, r || {}, gone); } catch (e) { console.warn('[task] 保存後の処理', e); }
       tkPaint_(op.id); tkStat_();
       tkSendNext_(done);
@@ -13100,7 +13100,7 @@ function tkMerge_(list, startedAt) {
     if (b) out.push(tkApply_(b.task, ops[id]));
   });
   _tasks = out;
-  _tkSyncAt = tkHM_();
+  _tkSyncAt = tkNowHM_();
 }
 
 // ---------- 画面 ----------
