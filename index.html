@@ -915,6 +915,13 @@ td.jxc-past .jxc-js { background:#86efac; color:#14532d; }
 .kd-off-bar span { font-size: 15px; font-weight: 500; margin-left: 14px; letter-spacing: 0; }
 .kd-off-bar.p { font-size: 18px; line-height: 1.6; letter-spacing: .02em; }
 .classroom-block.kd-x .classroom-block-header { background: #64748b !important; }
+.kd-ann { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 10px; min-width: 0; margin-left: 16px; font-size: 12px; font-weight: 400; color: var(--text); }
+.kd-ann > b { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+.kd-ak { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 5px; }
+.kd-ann .cbb { font-size: 9.5px; padding: 0 6px; }
+.kd-ad { font-weight: 600; white-space: nowrap; } .kd-ad + .kd-ad::before { content: '・'; font-weight: 400; color: #94a3b8; }
+.kd-ad.ch { color: #b91c1c; } .kd-ad em { font-style: normal; font-size: 10px; font-weight: 700; margin-left: 3px; }
+.task-bar-col-header:has(.kd-ann) { display: flex; align-items: center; white-space: nowrap; }
 .kd-pill { background: #fff; color: #334155; border-radius: 4px; padding: 1px 8px; font-size: 12px; margin-left: 9px; }
 .kd-ct { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; background: rgba(255,255,255,.75); border-bottom: 1px solid rgba(0,0,0,.08); }
 .kd-ct > span { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 3px 4px 3px 10px; font-size: 12px; }
@@ -5662,7 +5669,7 @@ function renderToday() {
       (inChips.length ? '<div class="task-bar-chips">' + inChips.join('') + '</div>' : '') +
       '</div>';
     return '<div class="task-bar-col ' + crCls + '">' +
-      '<div class="task-bar-col-header">🏫 ' + cr + '</div>' +
+      '<div class="task-bar-col-header">🏫 ' + cr + kdAnnHtml_(cr, todayIso) + '</div>' +
       outSec + inSec + '</div>';
   }
 
@@ -6031,6 +6038,7 @@ function renderWeek() {
       var activeCls = cr2 === _currentClassroom ? ' active' : '';
       return '<div class="classroom-tab' + crCls2 + activeCls + '" onclick="_currentClassroom=\'' + cr2 + '\';renderWeek()">' + cr2 + '</div>';
     }).join('') +
+    kdAnnHtml_(_currentClassroom, todayIso) +
     '<span style="margin-left:auto;display:flex;gap:6px;align-items:center">' +
     '<span style="background:#f3f4f6;color:#6b7280;border-radius:4px;padding:1px 6px;font-size:11px">← → 週切替</span>' +
     '<span style="background:#f3f4f6;color:#6b7280;border-radius:4px;padding:1px 6px;font-size:11px">Tab 教室切替</span>' +
@@ -6397,7 +6405,7 @@ function buildA4Pages_(onlyCr) {
     if (!el) return null;
     var c = el.cloneNode(true);
     // 紙には、○・保存の状況・完了したタスクを載せない（2026-12-24）
-    c.querySelectorAll('.kd-ct, .cq-ck, #tk-sync, .cq-done, .cq-uns-l, .cl-old, .cl-oldl').forEach(function(x) { x.remove(); });
+    c.querySelectorAll('.kd-ct, .kd-ann, .cq-ck, #tk-sync, .cq-done, .cq-uns-l, .cl-old, .cl-oldl').forEach(function(x) { x.remove(); });
     c.querySelectorAll('.cl-card').forEach(function(x) { if (!x.querySelector('.cl-chip, .mx-cb')) x.remove(); });   // 全員済んだリスト
     c.querySelectorAll('.wg-task-group').forEach(function(x) { if (!x.querySelector('.task-chip-1line')) x.remove(); });
     if (sel === '.lend-bar' && !c.querySelector('.lend-chip')) return null;
@@ -13243,6 +13251,38 @@ function kdBannerHtml_(iso) {
     var ks = kdKinds_(cr, iso);
     return ks.every(function(k) { return kdOpen_(cr, iso, k); }) ? '' : cr + '　' + ks.map(function(k) { return kdOpen_(cr, iso, k) ? KD_NAME[k] + ' あり' : kdOffText_(k); }).join('・');
   }).filter(Boolean).join('<br>') + '</div>';
+}
+// ---------- 告知：この先10日の休校（川上さん 2026-12-24 20:36「言い忘れたみたいなのがある」・20:55 10日前から・日付だけ） ----------
+//  🚨 タスクにもカレンダーにも入れない。休校日の表から毎回計算して出すだけ（予定を直せば表示も変わる）
+//  続く日は「〜」でまとめる。ボタンで変えた日は赤い「変更」
+var KD_ANN_DAYS = 10;
+var KD_ICO = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="13" x2="15" y2="18"/><line x1="15" y1="13" x2="9" y2="18"/></svg>';   // 休校日タブと同じ線のアイコン
+function kdAnnList_(cr, from, k) {
+  var out = [], d0 = new Date(from + 'T00:00:00');
+  for (var n = 1; n <= KD_ANN_DAYS; n++) {
+    var d = addDays(d0, n), iso = isoDate(d), e = kdDay_(cr, iso), p = out[out.length - 1];
+    if (!e) continue;
+    var ch = e.c.hasOwnProperty(k), has = !!kdWeekKinds_(cr, YOUBI_MAP[d.getDay()])[k], next = p && !p.open && isoDate(addDays(new Date(p.b + 'T00:00:00'), 1)) === iso;
+    if (kdOpen_(cr, iso, k)) { if (ch) out.push({ a: iso, b: iso, open: true, ch: true, has: true }); continue; }
+    if (!ch && k !== 'juku' && k !== 'ca') continue;          // 受験特訓・英検対策は、急に変えたときだけ
+    if (!ch && (d.getDay() === 0 || (k === 'ca' && !has))) { if (next) p.b = iso; continue; }   // 日曜・CAの子が来ない曜日は、間をつなぐだけ
+    if (next && p.ch === ch) { p.b = p.e = iso; p.has = p.has || has; } else out.push({ a: iso, b: iso, e: iso, ch: ch, has: has || ch });
+  }
+  return out.filter(function(o) {
+    if (!o.open) o.b = o.e;
+    return o.has;
+  });
+}
+// 1つの教室ぶん。本日はタスク帯の教室名の右、今週は教室の切りかえの右に出す（川上さん 22:28「今日のタスクの北久里浜・久里浜の行が空いてる」）
+function kdAnnHtml_(cr, from) {
+  if (!_kdIdx) return '';
+  var body = CbLesson.SD_KINDS.map(function(k) {
+    var l = kdAnnList_(cr, from, k);
+    return l.length ? '<span class="kd-ak"><span class="cbb ' + ({ juku: 'cbb-juku', ca: 'cbb-ca' }[k] || 'cbb-en') + '">' + KD_NAME[k] + '</span>' + l.map(function(o) {
+      return '<span class="kd-ad' + (o.ch ? ' ch' : '') + '">' + testMd_(o.a) + (o.b !== o.a ? '〜' + testMd_(o.b) : '') + (o.open ? ' 授業あり' : '') + (o.ch ? '<em>変更</em>' : '') + '</span>';
+    }).join('') + '</span>' : '';
+  }).join('');
+  return body ? '<span class="kd-ann"><b>' + KD_ICO + '休校の告知</b>' + body + '</span>' : '';
 }
 // 教室の見出しの下のボタン。変えたあとは「戻す」になる
 function kdCtlHtml_(cr, iso) {
