@@ -309,7 +309,7 @@ body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Meiry
 .lend-bar { display:flex; align-items:flex-start; gap:8px; background:#fff; border:1px solid #99f6e4; border-left:4px solid #0f766e; border-radius:8px; padding:5px 10px; margin-bottom:10px; }
 .lend-bar-label { font-size:12px; font-weight:700; color:#0f766e; white-space:nowrap; display:flex; align-items:center; gap:4px; padding-top:2px; }
 .lend-chips { display:flex; flex-wrap:wrap; gap:4px; flex:1; }
-.lend-chip { display:inline-flex; align-items:center; gap:5px; font-size:11px; padding:2px 8px; border-radius:5px; white-space:nowrap; line-height:1.5; cursor:pointer; background:#f3f4f6; color:#374151; border:1px solid #e5e7eb; }
+.lend-chip { display:inline-flex; align-items:center; gap:5px; font-size:11px; padding:3px 8px; border-radius:5px; white-space:nowrap; line-height:1.5; cursor:pointer; background:#f3f4f6; color:#374151; border:1px solid #e5e7eb; }
 .lend-chip:hover { opacity:.75; }
 .lend-chip .t-popup { display:none !important; }
 .lend-chip .lc-name { font-weight:700; }
@@ -898,19 +898,19 @@ td.jxc-past .jxc-js { background:#86efac; color:#14532d; }
 .task-chip-del:hover { opacity: 1; color: var(--crimson); }
 .chip-out     { background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; }
 
-.tk-done { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
-/* 完了の○（2026-12-24 川上さん）。押せる範囲は見た目より広い */
-.tk-ck { position: relative; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid currentColor; background: #fff; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; font-size: 10px; line-height: 1; color: inherit; opacity: .75; }
-.tk-ck::before { content: ""; position: absolute; inset: -5px -4px -5px -8px; }
-.tk-ck:hover { background: #dcfce7; border-color: #16a34a; color: #15803d; opacity: 1; }
-.tk-done .tk-nm { text-decoration: line-through; }
-.tk-done .tk-ck { background: #94a3b8; border-color: #94a3b8; color: #fff; opacity: 1; }
-.task-chip-1line.tk-uns { border-color: #f87171; }
-.tk-uns-l { font-style: normal; font-size: 10px; font-weight: 700; color: #b91c1c; flex-shrink: 0; }
+.task-chip-1line.cq-done, .lend-chip.cq-done { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+/* 完了の部品 cq の○（2026-12-24 川上さん）。タスクと貸出で同じもの。押せる範囲は見た目より広い */
+.cq-ck { position: relative; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid currentColor; background: #fff; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; font-size: 10px; line-height: 1; color: inherit; opacity: .75; }
+.cq-ck::before { content: ""; position: absolute; inset: -5px -4px -5px -8px; }
+.cq-ck:hover { background: #dcfce7; border-color: #16a34a; color: #15803d; opacity: 1; }
+.cq-done .cq-nm { text-decoration: line-through; }
+.cq-done .cq-ck { background: #94a3b8; border-color: #94a3b8; color: #fff; opacity: 1; }
+.task-chip-1line.cq-uns, .lend-chip.cq-uns { border-color: #f87171; }
+.cq-uns-l { font-style: normal; font-size: 10px; font-weight: 700; color: #b91c1c; flex-shrink: 0; }
 .tk-sync { font-size: 11px; font-weight: 400; color: #15803d; white-space: nowrap; }
 .tk-sync.ng { color: #b91c1c; font-weight: 700; }
 .tk-sync.ing { color: #3730a3; }
-@media print { .tk-ck, .tk-sync, .tk-uns-l, .tk-done { display: none !important; } }
+@media print { .cq-ck, .tk-sync, .cq-uns-l, .cq-done { display: none !important; } }
 .chip-overdue { background: #fff1f1; color: var(--crimson); border: 1px solid #fecaca; }
 /* 欠席ボタン */
 .absence-btn { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:4px; border:1px solid #d1d5db; background:#f9fafb; color:#9ca3af; font-size:9px; font-weight:700; cursor:pointer; padding:0; line-height:1; flex-shrink:0; transition:all .15s; }
@@ -1259,8 +1259,8 @@ td.jxc-past .jxc-js { background:#86efac; color:#14532d; }
 .wg-label-top { background: #f8f9fb; }
 /* 今週グリッド内のchipは小さく */
 .week-grid .task-chip-1line { font-size: 9px; padding: 2px 4px; display: flex; gap: 3px; margin-bottom: 2px; white-space: nowrap; overflow: visible; max-width: 100%; min-width: 0; cursor: pointer; }
-.week-grid .tk-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.week-grid .tk-ck { width: 12px; height: 12px; font-size: 8px; }
+.week-grid .cq-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.week-grid .cq-ck { width: 12px; height: 12px; font-size: 8px; }
 .week-grid .task-chip-1line:hover { opacity: 0.75; }
 
 /* ─── チェックリスト帯 ─── */
@@ -2042,8 +2042,8 @@ table.tt-conf th { background: var(--surface); font-size: 11.5px; }
     <div class="modal-footer">
       <button class="btn-danger" style="margin-right:auto" onclick="tlDeleteLend_()">削除</button>
       <button class="btn-secondary" onclick="closeModal('modal-tl-detail')">キャンセル</button>
-      <button class="btn-done-green" onclick="tlCollect_()">回収済み</button>
-      <button class="btn-primary" onclick="tlSaveDetail_()">保存</button>
+      <button class="btn-done-green" id="tl-d-collect" onclick="tlCollect_()">回収済み</button>
+      <button class="btn-primary" id="tl-d-save" onclick="tlSaveDetail_()">保存</button>
     </div>
   </div>
 </div>
@@ -3070,7 +3070,7 @@ var CB_USER_NAME_KEY    = 'cb_user_name';
 window.addEventListener('DOMContentLoaded', function() {
   updateTopSub();
   loadAll();
-  tkAdopt_();   // 前に送り残したタスクの操作を送り直す（2026-12-24）
+  cqAdopt_();   // 前に送り残したタスクの操作を送り直す（2026-12-24）
   // カスタムツールチップ初期化
   var _tt = document.createElement('div');
   _tt.id = 'cb-tooltip';
@@ -3358,7 +3358,7 @@ function loadAll() {
     p1++;
     callGas(taskUrl, { action: 'getTasksForClassBoard' }, function(res) {
       if (res && res.success && res.tasks) {
-        tkMerge_(res.tasks, startedAt);
+        cqMerge_('task', res.tasks, startedAt);
         autoCarryOverTasks(taskUrl);
       }
       d1();
@@ -3473,7 +3473,7 @@ function cbApplyStudentBootstrap_(res) {
 
 function cbApplyTaskBootstrap_(res, taskUrl, startedAt) {
   if (Array.isArray(res.tasks)) {
-    tkMerge_(res.tasks, startedAt);
+    cqMerge_('task', res.tasks, startedAt);
     autoCarryOverTasks(taskUrl);
   }
   if (res.assignees && res.assignees.length > 0) _taskAssignees = res.assignees;
@@ -3482,11 +3482,11 @@ function cbApplyTaskBootstrap_(res, taskUrl, startedAt) {
   else { _checklistsFailed = true; _checklists = []; }
   // テキスト貸出（2026-10-09）。undefined＝GASが未対応（貼り替え前）→ 単独で取りに行く。null＝取得失敗。
   if (res.textLends === undefined || res.textMaster === undefined) tlLoad_(taskUrl, function() { tlRerender_(); });
-  else tlApplyData_(res.textLends, res.textMaster);
+  else tlApplyData_(res.textLends, res.textMaster, startedAt);
 }
 
 function reloadAll() {
-  tkFlush_();         // 未送信のタスク（2026-12-24）
+  cqFlush_();         // 未送信のタスク（2026-12-24）
   clFlushQueue_();    // 未送信のチェックを先に送り切る（取り直しで消さない 2026-08-20）
   showLoading(false); // 残存オーバーレイを確実にクリア
   loadAll();
@@ -3496,7 +3496,7 @@ function reloadAll() {
 // タブ切り替え
 // =====================================================
 function switchTab(tab) {
-  tkFlush_(); tkForget_();   // タスク：未送信を送る・保存ずみの完了は画面から外す（2026-12-24）
+  cqFlush_(); cqForget_();   // タスク：未送信を送る・保存ずみの完了は画面から外す（2026-12-24）
   clFlushQueue_();  // タブを離れる前に未送信のチェックを送る（2026-08-20）
   if (typeof ttFlush_ === 'function') ttFlush_();   // テスト対策タスクも（2026-11-18）
   // 🚨 本日タブは開くたび必ず今日に戻す（川上さん確定 2026-09-18）。
@@ -5582,7 +5582,7 @@ function renderToday() {
       var dateMatch = isOverdue
         ? (t.dueDate && t.dueDate < dateStr)
         : (t.dueDate === dateStr);
-      return dateMatch && tkShow_(t) && t.taskType === type && crMatch;
+      return dateMatch && cqShow_('task', t) && t.taskType === type && crMatch;
     });
   }
 
@@ -6134,12 +6134,12 @@ function buildWeekGrid(days, todayIso) {
     // その日のタスク＋期限切れ（今日列にまとめる）
     var dayTasks = _tasks.filter(function(t) {
       var crMatch = !t.classroom || t.classroom === cr;
-      return t.dueDate === iso && tkShow_(t) &&
+      return t.dueDate === iso && cqShow_('task', t) &&
         (t.taskType === '授業内' || t.taskType === '授業外') && crMatch;
     });
     var overdueTasks = (iso === todayIso) ? _tasks.filter(function(t) {
       var crMatch = !t.classroom || t.classroom === cr;
-      return t.dueDate && t.dueDate < todayIso && tkShow_(t) &&
+      return t.dueDate && t.dueDate < todayIso && cqShow_('task', t) &&
         (t.taskType === '授業内' || t.taskType === '授業外') && crMatch;
     }) : [];
     var allTasks = overdueTasks.concat(dayTasks);
@@ -6371,8 +6371,9 @@ function buildA4Pages_(onlyCr) {
     if (!el) return null;
     var c = el.cloneNode(true);
     // 紙には、○・保存の状況・完了したタスクを載せない（2026-12-24）
-    c.querySelectorAll('.tk-ck, #tk-sync, .tk-done, .tk-uns-l').forEach(function(x) { x.remove(); });
+    c.querySelectorAll('.cq-ck, #tk-sync, .cq-done, .cq-uns-l').forEach(function(x) { x.remove(); });
     c.querySelectorAll('.wg-task-group').forEach(function(x) { if (!x.querySelector('.task-chip-1line')) x.remove(); });
+    if (sel === '.lend-bar' && !c.querySelector('.lend-chip')) return null;
     return c;
   }
   function newPage(title) {
@@ -8198,11 +8199,11 @@ function cbDoneFixDateTask_(recId) {
   var taskUrl = localStorage.getItem(GAS_TASK_URL_KEY) || '';
   if (!taskUrl || !recId) return;
   var fixId = 'subfix_' + recId;
-  var t = tkFind_(fixId);
+  var t = cqFind_('task', fixId);
   if (!t || t.status === 'done') return;   // 無い＝作られていない or もう完了済み
   _tasks = _tasks.filter(function(x){ return x.id !== fixId; });
-  var up = tkClean_(t); up.status = 'done';
-  tkQueue_({ kind: 'done', id: fixId, title: t.title, v: true, prevStatus: t.status || 'todo', log: '', task: up });
+  var up = cqClean_(t); up.status = 'done';
+  cqQueue_({ type: 'task', kind: 'done', id: fixId, title: t.title, v: true, prevStatus: t.status || 'todo', log: '', item: up });
 }
 
 // 欠席由来の自動タスクのメモ先頭に「いつの欠席分か」を入れる（2026-06-12 川上さん要望）
@@ -8441,7 +8442,7 @@ function cbBackToUndecided_(recordId) {
     // 「振替日決める」を作る。画面に同じタスクがあれば作らない（同じIDの二重作成を防ぐ）
     if ((_tasks || []).some(function(x){ return x.id === 'subfix_' + rec.id && x.status !== 'done'; })) return;
     _tasks = (_tasks || []).filter(function(x){ return x.id !== 'subfix_' + rec.id; });   // 灰色で残っている完了ずみは外す
-    tkOpsOf_('subfix_' + rec.id).forEach(function(o) { tkDel_(o.key); });
+    cqCancel_('task', 'subfix_' + rec.id);
     var course = rec.absenceCourse || '';
     cbAddFixDateTask_(rec.id,
       { studentName: rec.studentName, dateStr: rec.absenceDate, komaTime: rec.komaTime, classroom: rec.classroom, courseName: course },
@@ -12899,154 +12900,143 @@ function closeTaskModal() {
   _currentTaskId = null;
   document.getElementById('task-detail-modal').classList.remove('open');
 }
-/* ===== タスクの保存（裏で送る・届くまで残す）【2026-12-24 川上さん】 =====
- * 目的（川上さんの言葉）：「授業内外のタスクの完了が、いちいち保存を挟んで操作性悪くて嫌」
+/* ===== 完了の部品 cq：押して完了・もう一度で戻す・裏で保存【2026-12-24 川上さん】 =====
+ * 目的（川上さんの言葉）：「この機能めっちゃいいやん。これ共通部品化したい」
  *                        「完了したのにのに保存が通ってなくて元に戻るみたいなのが嫌」
- *  ① 完了・編集・追加・削除は画面にすぐ反映し、送信は裏（silent）。全画面の「保存中」は出さない。
+ *  使っている所：タスク（'task'）・テキスト貸出（'lend'）。
+ *  ① 押したらすぐ画面に反映し、送信は裏（silent）。全画面の「保存中」は出さない。
  *  ② 送る前に端末（localStorage）へ1件ずつ積み、届いたら消す。失敗しても捨てずに送り直す。画面を閉じても残る。
- *  ③ 取り直したとき、まだ送っていない分・取り直しより後に届いた分は、手元を優先する（tkMerge_）。
- *  ④ 持越しと編集は updateOnly=1 で送る＝GASは、完了ずみ・削除ずみの行に書かない。
- *  ⑤ 完了は completeTask（状態とメモだけを書く）。GASが古いときは今までの saveTask に落ちる。
- *  🚨 タスクの完了・編集・追加・削除を callGas で直接送らない。必ず tkQueue_ を通す。
+ *  ③ 取り直したとき、まだ送っていない分・取り直しより後に届いた分は、手元を優先する（cqMerge_）。
+ *  ④ 押したばかりの完了は灰色で残し、タブを開き直すと消える。
+ *  🚨 ここに載せたものの保存を callGas で直接送らない。必ず cqQueue_ を通す。
+ *  新しく載せるときは CQ_TYPES に1つ足す。足すもの：
+ *    list()/setList(a) 手元の一覧   done(t) 完了か   apply(t, ops) 送っていない操作を重ねる
+ *    url() 送り先   params(op) 送る中身   after(op, r, gone) 届いたあと   chip(t, el) チップのHTML
+ *    あれば使う：goneOk(op) 相手が無くても済みとする   retry(op, err) 送り方を変えてすぐやり直す
+ *               hold(id) いまは送らない   accept(srv, loc) サーバーの値を採るときの直し   painted() 描き直したあと
+ *  op＝{type, kind, id, title, item, …}。kind は 'done'（完了・取り消し。v=true/false）／'edit'／'add'／'del'
  */
-var TKQ_PREFIX = 'cb_tkq:';
-var _tkMem = {};          // localStorage に書けなかったときの控え
-var _tkTab = 'tab' + Date.now() + Math.random().toString(36).slice(2, 7);
-var _tkN = 0, _tkBusy = false, _tkFail = false, _tkFailN = 0, _tkTimer = null, _tkOldGas = false;
-var _tkKeep = {};         // 押したばかりの完了。タブを開き直すまで灰色で残す（押すと戻せる）
-var _tkOk = {};           // id -> {at, kind}。最後に届いた時刻
-var _tkCarry = {};        // 自動持越しを送っている最中のid（同じタスクの送信は待たせる）
-var _tkSyncAt = '';
-try { if (navigator.locks) navigator.locks.request('cb_tktab_' + _tkTab, function() { return new Promise(function() {}); }); } catch (e) {}
+var CQ_TYPES = {};
+var CQ_PREFIX = 'cb_cq:';   // cb_tkq: は部品にする前（12-24 15:13〜）の名前。残っていたら読む
+var _cqMem = {};          // localStorage に書けなかったときの控え
+var _cqTab = 'tab' + Date.now() + Math.random().toString(36).slice(2, 7);
+var _cqN = 0, _cqBusy = false, _cqFailN = 0, _cqTimer = null;
+var _cqBad = {};          // 送れなかった操作（op.key -> 1）。送り直しの途中も付けたまま
+var _cqKeep = {};         // 押したばかりの完了（type|id）
+var _cqOk = {};           // type|id -> {at, kind}。最後に届いた時刻
+try { if (navigator.locks) navigator.locks.request('cb_tktab_' + _cqTab, function() { return new Promise(function() {}); }); } catch (e) {}
 
-function tkNowHM_() { var d = new Date(); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
-function tkOps_() {
+function cqNowHM_() { var d = new Date(); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+function cqRef_(type, id) { return type + '|' + id; }
+function cqOps_() {
   var m = {};
   try {
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k && k.indexOf(TKQ_PREFIX) === 0) { try { m[k] = JSON.parse(localStorage.getItem(k)); } catch (e) {} }
+      if (k && (k.indexOf(CQ_PREFIX) === 0 || k.indexOf('cb_tkq:') === 0)) { try { m[k] = JSON.parse(localStorage.getItem(k)); } catch (e) {} }
     }
   } catch (e2) {}
-  Object.keys(_tkMem).forEach(function(k) { m[k] = _tkMem[k]; });
-  return Object.keys(m).sort().map(function(k) { return m[k]; }).filter(function(o) { return o && o.id; });
+  Object.keys(_cqMem).forEach(function(k) { m[k] = _cqMem[k]; });
+  return Object.keys(m).sort().map(function(k) {
+    var o = m[k];
+    if (o && !o.type) { o.type = 'task'; o.item = o.task; }   // 部品にする前（12-24 15:13〜）に積まれた形
+    return o;
+  }).filter(function(o) { return o && o.id && CQ_TYPES[o.type]; });
 }
-function tkMine_() { return tkOps_().filter(function(o) { return o.tab === _tkTab; }); }
-function tkPut_(op) {
-  try { localStorage.setItem(op.key, JSON.stringify(op)); delete _tkMem[op.key]; } catch (e) { _tkMem[op.key] = op; }
+function cqMine_() { return cqOps_().filter(function(o) { return o.tab === _cqTab; }); }
+function cqOpsOf_(type, id) { return cqOps_().filter(function(o) { return o.type === type && o.id === id; }); }
+function cqPut_(op) {
+  try { localStorage.setItem(op.key, JSON.stringify(op)); delete _cqMem[op.key]; } catch (e) { _cqMem[op.key] = op; }
 }
-function tkDel_(key) { delete _tkMem[key]; try { localStorage.removeItem(key); } catch (e) {} }
-function tkOpsOf_(id) { return tkOps_().filter(function(o) { return o.id === id; }); }
-function tkFind_(id) { return (_tasks || []).find(function(x) { return x.id === id; }); }
-function tkClean_(t) { var o = {}; Object.keys(t).forEach(function(k) { if (k.charAt(0) !== '_') o[k] = t[k]; }); return o; }
+function cqDel_(key) { delete _cqMem[key]; delete _cqBad[key]; try { localStorage.removeItem(key); } catch (e) {} }
+function cqCancel_(type, id) { cqOpsOf_(type, id).forEach(function(o) { cqDel_(o.key); }); }
+function cqFind_(type, id) { return CQ_TYPES[type].list().find(function(x) { return x.id === id; }); }
+function cqDrop_(type, id) { var T = CQ_TYPES[type]; T.setList(T.list().filter(function(x) { return x.id !== id; })); }
+function cqClean_(t) { var o = {}; Object.keys(t).forEach(function(k) { if (k.charAt(0) !== '_') o[k] = t[k]; }); return o; }
+function cqFailed_(type) { return cqMine_().some(function(o) { return _cqBad[o.key] && (!type || o.type === type); }); }
+function cqUnsaved_(type, id) { return cqOpsOf_(type, id).some(function(o) { return _cqBad[o.key]; }); }
 
-function tkQueue_(op) {
-  // 同じタスクの、まだ送っていない古い操作は最新で置きかえる
-  tkOpsOf_(op.id).forEach(function(o) { if (op.kind === 'del' || o.kind === op.kind) tkDel_(o.key); });
-  op.tab = _tkTab; op.ts = Date.now();
-  op.key = TKQ_PREFIX + op.ts + ':' + ('00000' + (++_tkN)).slice(-6) + ':' + _tkTab;
-  tkPut_(op);
-  tkStat_();
-  tkSchedule_(400);
+function cqQueue_(op) {
+  // 同じものの、まだ送っていない古い操作は最新で置きかえる
+  cqOpsOf_(op.type, op.id).forEach(function(o) {
+    if (op.kind !== 'del' && o.kind !== op.kind) return;
+    if (_cqBad[o.key]) op._bad = 1;
+    cqDel_(o.key);
+  });
+  op.tab = _cqTab; op.ts = Date.now();
+  op.key = CQ_PREFIX + op.ts + ':' + ('00000' + (++_cqN)).slice(-6) + ':' + _cqTab;
+  if (op._bad) { _cqBad[op.key] = 1; delete op._bad; }
+  cqPut_(op);
+  cqStat_();
+  cqSchedule_(400);
 }
-function tkSchedule_(ms) { if (_tkTimer) clearTimeout(_tkTimer); _tkTimer = setTimeout(tkFlush_, ms); }
+function cqSchedule_(ms) { if (_cqTimer) clearTimeout(_cqTimer); _cqTimer = setTimeout(cqFlush_, ms); }
 
-function tkFlush_() {
-  if (_tkTimer) { clearTimeout(_tkTimer); _tkTimer = null; }
-  if (_tkBusy) return;
-  if (!tkMine_().length) { _tkFail = false; tkStat_(); return; }
-  if (!localStorage.getItem(GAS_TASK_URL_KEY)) { _tkFail = true; tkStat_(); tkPaintAll_(); return; }
-  _tkBusy = true; tkStat_();
-  var run = function() { return new Promise(function(done) { tkSendNext_(done); }); };
+function cqFlush_() {
+  if (_cqTimer) { clearTimeout(_cqTimer); _cqTimer = null; }
+  if (_cqBusy) return;
+  if (!cqMine_().length) { cqStat_(); return; }
+  _cqBusy = true; cqStat_();
+  var skip = {};   // この回で送れなかったもの。ほかのものの送信は止めない
+  var run = function() { return new Promise(function(done) { cqSendNext_(skip, done); }); };
   var end = function() {
-    _tkBusy = false;
-    tkStat_(); tkPaintAll_();
-    if (tkMine_().length) tkSchedule_(_tkFail ? Math.min(60000, 5000 * Math.pow(2, _tkFailN - 1)) : 500);
+    _cqBusy = false;
+    _cqFailN = cqFailed_() ? _cqFailN + 1 : 0;
+    cqStat_(); cqPaintAll_();
+    if (cqMine_().length) cqSchedule_(_cqFailN ? Math.min(60000, 5000 * Math.pow(2, _cqFailN - 1)) : 500);
   };
   // 同じブラウザで2枚開いていても、送るのは1本ずつ
   (navigator.locks ? navigator.locks.request('cb_tkq', run) : run()).then(end, end);
 }
 
-function tkSendNext_(done) {
-  var op = tkMine_().filter(function(o) { return !_tkCarry[o.id]; })[0];
+function cqSendNext_(skip, done) {
+  var op = cqMine_().filter(function(o) {
+    var T = CQ_TYPES[o.type];
+    return !skip[cqRef_(o.type, o.id)] && !(T.hold && T.hold(o.id));
+  })[0];
   if (!op) { done(); return; }
+  var T = CQ_TYPES[op.type], ref = cqRef_(op.type, op.id), url = T.url();
+  if (!url) { _cqBad[op.key] = 1; skip[ref] = 1; cqSendNext_(skip, done); return; }
   var fin = false, wd = null;
   var cb = function(r) {
     if (fin) return; fin = true; clearTimeout(wd);
     var err = r && r.error ? String(r.error) : '';
-    if (op.kind === 'done' && err.indexOf('unknown action') !== -1) { _tkOldGas = true; tkSendNext_(done); return; }
-    var gone = /not found/.test(err);
-    if ((r && r.success) || (gone && (op.kind === 'del' || op.kind === 'done'))) {
-      tkDel_(op.key);
-      _tkOk[op.id] = { at: Date.now(), kind: op.kind };
-      _tkFail = false; _tkFailN = 0; _tkSyncAt = tkNowHM_();
-      try { tkAfterOk_(op, r || {}, gone); } catch (e) { console.warn('[task] 保存後の処理', e); }
-      tkPaint_(op.id); tkStat_();
-      tkSendNext_(done);
+    if (err && T.retry && T.retry(op, err)) { cqSendNext_(skip, done); return; }
+    var gone = /not found/.test(err) && !!(T.goneOk && T.goneOk(op));
+    if ((r && r.success) || gone) {
+      cqDel_(op.key);
+      _cqOk[ref] = { at: Date.now(), kind: op.kind };
+      T.syncAt = cqNowHM_();
+      try { T.after(op, r || {}, gone); } catch (e) { console.warn('[完了の部品] 保存後の処理', e); }
+      cqPaint_(op.type, op.id); cqStat_();
+      cqSendNext_(skip, done);
       return;
     }
-    console.warn('[task] 保存できませんでした（あとで送り直します）', op.kind, op.id, err);
-    _tkFail = true; _tkFailN++;
-    done();
+    console.warn('[完了の部品] 保存できませんでした（あとで送り直します）', op.type, op.kind, op.id, err);
+    // 送っているあいだに新しい操作で置きかわっていたら、そちらに印を付ける
+    cqOpsOf_(op.type, op.id).forEach(function(o) { if (o.kind === op.kind) _cqBad[o.key] = 1; });
+    skip[ref] = 1;
+    if (r) cqSendNext_(skip, done);   // サーバーは答えた＝この1件だけの問題。残りは送る
+    else done();                      // 通信そのものが切れている。少し待ってからやり直す
   };
   wd = setTimeout(function() { cb(null); }, 90000);
-  var p;
-  if (op.kind === 'del') p = { action: 'deleteTask', id: op.id };
-  else if (op.kind === 'done' && !_tkOldGas) p = { action: 'completeTask', id: op.id, done: op.v ? '1' : '0', prevStatus: op.prevStatus || 'todo', log: op.log || '' };
-  else p = { action: 'saveTask', task: JSON.stringify(op.task) };
-  if (op.kind === 'edit' && !op.force) p.updateOnly = '1';
-  callGas(localStorage.getItem(GAS_TASK_URL_KEY) || '', p, cb, 'POST', true);
-}
-
-function tkAfterOk_(op, r, gone) {
-  var t = tkFind_(op.id);
-  if (op.kind === 'done') {
-    if (gone) {
-      _tasks = _tasks.filter(function(x) { return x.id !== op.id; });
-      miniToastLong_('「' + op.title + '」は、ほかの端末で削除されていました');
-      tkRender_(); return;
-    }
-    if (r.removedNextId) { _tasks = _tasks.filter(function(x) { return x.id !== r.removedNextId; }); tkRender_(); }
-    if (r.nextTask) {
-      var n = r.nextTask;
-      if (n.classroom && cbTaskOnBoard_(n) && !tkFind_(n.id)) _tasks.push(n);
-      var d = String(n.dueDate || '').split('-');
-      miniToastLong_('次回分を ' + (+d[1]) + '/' + (+d[2]) + ' に作りました');
-      tkRender_();
-    }
-    return;
-  }
-  if (op.kind === 'edit' && (r.action === 'skipped_done' || r.action === 'skipped_missing')) {
-    var what = r.action === 'skipped_done' ? '完了' : '削除';
-    // どちらを残すかは人が選ぶ
-    if (confirm('「' + op.title + '」は、ほかの端末で' + what + 'されていました。\n\nこの編集を保存して、未完了のタスクに戻しますか？\n（キャンセルすると、' + what + 'のままにします）')) {
-      tkQueue_({ kind: 'edit', id: op.id, title: op.title, task: op.task, force: true });
-    } else {
-      _tasks = _tasks.filter(function(x) { return x.id !== op.id; });
-      tkRender_();
-    }
-    return;
-  }
-  if (t && r.gcalEventId !== undefined) {
-    t.gcalEventId = r.gcalEventId || ''; t.gcalCalId = r.gcalCalId || '';
-    if (op.kind === 'add' && r.gcalEventId) miniToast('📅 Gカレにも登録しました');
-  }
+  callGas(url, T.params(op), cb, 'POST', true);
 }
 
 // 前に開いた画面が送り残した分を引きつぐ。編集だけは、古い内容で上書きしないように人に聞く
-function tkAdopt_() {
+function cqAdopt_() {
   var go = function(alive) {
-    tkOps_().forEach(function(o) {
-      if (o.tab === _tkTab || alive['cb_tktab_' + o.tab]) return;
+    cqOps_().forEach(function(o) {
+      if (o.tab === _cqTab || alive['cb_tktab_' + o.tab]) return;
       if (o.kind === 'edit' && !confirm('前回、保存できていない編集があります。\n「' + o.title + '」\n\nいま保存しますか？\n（キャンセルすると、この編集は捨てます）')) {
-        tkDel_(o.key);
-        _tasks = (_tasks || []).filter(function(x) { return x.id !== o.id; });
+        cqDel_(o.key);
+        cqDrop_(o.type, o.id);
         setTimeout(reloadAll, 0);
         return;
       }
-      o.tab = _tkTab; tkPut_(o);
+      o.tab = _cqTab; cqPut_(o);
     });
-    tkFlush_();
+    cqFlush_();
   };
   if (navigator.locks && navigator.locks.query) {
     navigator.locks.query().then(function(s) {
@@ -13055,65 +13045,161 @@ function tkAdopt_() {
   } else go({});
 }
 
-// 送っていない操作をサーバーの内容に重ねる
-function tkApply_(t, ops) {
-  var o = Object.assign({}, t);
-  ops.forEach(function(p) {
-    if (p.kind === 'edit' || p.kind === 'add') Object.assign(o, p.task);
-    if (p.kind === 'done') {
-      if (p.v) { o._prevStatus = p.prevStatus || 'todo'; o._log = p.log || ''; o.status = 'done'; o.memo = p.task.memo; }
-      else o.status = p.prevStatus || 'todo';
-    }
-  });
-  return o;
-}
-// サーバーから取ったタスクを取り込む。startedAt＝取りに行った時刻
-function tkMerge_(list, startedAt) {
-  var ops = {}, local = {}, seen = {}, out = [];
-  tkOps_().forEach(function(o) { (ops[o.id] = ops[o.id] || []).push(o); });
-  (_tasks || []).forEach(function(t) { local[t.id] = t; });
-  var fresh = function(id) { return !!ops[id] || !!(_tkOk[id] && _tkOk[id].at >= startedAt); };
+// サーバーから取った一覧（完了していないものだけ）を取り込む。startedAt＝取りに行った時刻
+function cqMerge_(type, srvList, startedAt) {
+  var T = CQ_TYPES[type], ops = {}, local = {}, seen = {}, out = [];
+  cqOps_().forEach(function(o) { if (o.type === type) (ops[o.id] = ops[o.id] || []).push(o); });
+  T.list().forEach(function(t) { local[t.id] = t; });
+  var ok = function(id) { return _cqOk[cqRef_(type, id)]; };
+  var fresh = function(id) { return !!ops[id] || !!(ok(id) && ok(id).at >= startedAt); };
   var isDel = function(id) {
-    return ops[id] ? ops[id].some(function(o) { return o.kind === 'del'; })
-                   : (fresh(id) && _tkOk[id].kind === 'del');
+    return ops[id] ? ops[id].some(function(o) { return o.kind === 'del'; }) : (fresh(id) && ok(id).kind === 'del');
   };
-  list.forEach(function(t) {
+  srvList.forEach(function(t) {
     seen[t.id] = 1;
     if (isDel(t.id)) return;
     var l = local[t.id];
     if (fresh(t.id)) {
       if (l) out.push(l);
-      else if (ops[t.id]) out.push(tkApply_(t, ops[t.id]));
+      else if (ops[t.id]) out.push(T.apply(t, ops[t.id]));
       return;   // 手元に無く、いま完了・削除が届いたばかり＝古い応答なので出さない
     }
-    delete _tkKeep[t.id];
-    if (l && l.status !== 'done' && l.dueDate && l.dueDate > t.dueDate) t = Object.assign({}, t, { dueDate: l.dueDate });
-    out.push(t);
+    delete _cqKeep[cqRef_(type, t.id)];
+    out.push(l && !T.done(l) && T.accept ? T.accept(t, l) : t);
   });
   Object.keys(local).forEach(function(id) {
     if (seen[id] || isDel(id)) return;
-    if (fresh(id) || (_tkKeep[id] && local[id].status === 'done')) out.push(local[id]);
+    if (fresh(id) || (_cqKeep[cqRef_(type, id)] && T.done(local[id]))) out.push(local[id]);
   });
   Object.keys(ops).forEach(function(id) {
     if (seen[id] || local[id] || isDel(id)) return;
-    var b = ops[id].filter(function(o) { return o.task; })[0];
-    if (b) out.push(tkApply_(b.task, ops[id]));
+    var b = ops[id].filter(function(o) { return o.item; })[0];
+    if (b) out.push(T.apply(b.item, ops[id]));
   });
-  _tasks = out;
-  _tkSyncAt = tkNowHM_();
+  T.setList(out);
+  T.syncAt = cqNowHM_();
 }
 
 // ---------- 画面 ----------
-function tkShow_(t) { return t.status !== 'done' || !!_tkKeep[t.id] || tkOpsOf_(t.id).length > 0; }
-function tkForget_() {   // タブを開き直したら、保存ずみの完了を画面から外す
-  _tkKeep = {};
-  _tasks = (_tasks || []).filter(function(t) { return t.status !== 'done' || tkOpsOf_(t.id).length > 0; });
+function cqShow_(type, t) { return !CQ_TYPES[type].done(t) || !!_cqKeep[cqRef_(type, t.id)] || cqOpsOf_(type, t.id).length > 0; }
+function cqHold_(type, id) { _cqKeep[cqRef_(type, id)] = 1; }
+function cqForget_() {   // タブを開き直したら、保存ずみの完了を画面から外す
+  _cqKeep = {};
+  Object.keys(CQ_TYPES).forEach(function(type) {
+    var T = CQ_TYPES[type];
+    T.setList(T.list().filter(function(t) { return !T.done(t) || cqOpsOf_(type, t.id).length > 0; }));
+  });
 }
+// ○・未保存の印・チップに付ける目印。どのチップもこれを使う
+function cqCheckHtml_(dn, call) {
+  return '<button type="button" class="cq-ck" aria-label="' + (dn ? '完了を取り消す' : '完了にする') + '" onclick="event.stopPropagation();' + call + '">' + (dn ? '✓' : '') + '</button>';
+}
+function cqUnsavedHtml_(type, id) { return cqUnsaved_(type, id) ? '<i class="cq-uns-l">未保存</i>' : ''; }
+function cqCls_(type, t) { return (CQ_TYPES[type].done(t) ? ' cq-done' : '') + (cqUnsaved_(type, t.id) ? ' cq-uns' : ''); }
+function cqAttr_(type, id) { return ' data-cq="' + esc(cqRef_(type, id)) + '"'; }
+// 押したチップだけを描き直す（画面全体を描き直すと、書きかけの追加欄が消えるため）
+function cqPaintEl_(el) {
+  var a = el.getAttribute('data-cq'), i = a.indexOf('|'), type = a.slice(0, i), t = cqFind_(type, a.slice(i + 1));
+  if (t) el.outerHTML = CQ_TYPES[type].chip(t, el);
+}
+function cqPaint_(type, id) {
+  Array.prototype.forEach.call(document.querySelectorAll('#main-content [data-cq]'), function(el) { if (el.getAttribute('data-cq') === cqRef_(type, id)) cqPaintEl_(el); });
+  if (CQ_TYPES[type].painted) CQ_TYPES[type].painted();
+}
+function cqPaintAll_() {
+  Array.prototype.forEach.call(document.querySelectorAll('#main-content [data-cq]'), function(el) {
+    var a = el.getAttribute('data-cq'), i = a.indexOf('|');
+    if (cqUnsaved_(a.slice(0, i), a.slice(i + 1)) !== el.classList.contains('cq-uns')) cqPaintEl_(el);
+  });
+}
+// 裏の処理からの描き直し。追加欄を開いているあいだは待つ（次に描き直すときに反映される）
+function cqRender_() {
+  if (_currentTab !== 'today' && _currentTab !== 'week') return;
+  var open = Array.prototype.some.call(document.querySelectorAll('.quick-add-form'), function(f) { return f.style.display !== 'none'; });
+  if (!open) renderCurrent();
+}
+function cqStat_() {
+  var el = document.getElementById('tk-sync'); if (el) el.innerHTML = tkSyncHtml_();
+  clUpdateSaveStat_();   // 右下の表示はチェックリストと同じ1つを使う
+}
+window.addEventListener('online', function() { cqFlush_(); });
+
+/* ===== タスク（完了の部品に載せたもの） =====
+ *  完了は completeTask（状態とメモだけを書く）。GASが古いときは今までの saveTask に落ちる。
+ *  持越しと編集は updateOnly=1 で送る＝GASは、完了ずみ・削除ずみの行に書かない。
+ */
+var _tkOldGas = false;
+var _tkCarry = {};        // 自動持越しを送っている最中のid（同じタスクの送信は待たせる）
+CQ_TYPES.task = {
+  list: function() { return _tasks || []; },
+  setList: function(a) { _tasks = a; },
+  done: function(t) { return t.status === 'done'; },
+  url: function() { return localStorage.getItem(GAS_TASK_URL_KEY) || ''; },
+  hold: function(id) { return !!_tkCarry[id]; },
+  goneOk: function(op) { return op.kind === 'del' || op.kind === 'done'; },
+  retry: function(op, err) {
+    if (op.kind !== 'done' || _tkOldGas || err.indexOf('unknown action') === -1) return false;
+    _tkOldGas = true; return true;
+  },
+  params: function(op) {
+    if (op.kind === 'del') return { action: 'deleteTask', id: op.id };
+    if (op.kind === 'done' && !_tkOldGas) return { action: 'completeTask', id: op.id, done: op.v ? '1' : '0', prevStatus: op.prevStatus || 'todo', log: op.log || '' };
+    var p = { action: 'saveTask', task: JSON.stringify(op.item) };
+    if (op.kind === 'edit' && !op.force) p.updateOnly = '1';
+    return p;
+  },
+  apply: function(t, ops) {
+    var o = Object.assign({}, t);
+    ops.forEach(function(p) {
+      if (p.kind === 'edit' || p.kind === 'add') Object.assign(o, p.item);
+      if (p.kind === 'done') {
+        if (p.v) { o._prevStatus = p.prevStatus || 'todo'; o._log = p.log || ''; o.status = 'done'; o.memo = p.item.memo; }
+        else o.status = p.prevStatus || 'todo';
+      }
+    });
+    return o;
+  },
+  accept: function(srv, loc) { return loc.dueDate && loc.dueDate > srv.dueDate ? Object.assign({}, srv, { dueDate: loc.dueDate }) : srv; },
+  chip: function(t, el) { return tkChip_(t, { ov: !!el.getAttribute('data-ov'), wk: !!el.getAttribute('data-wk') }); },
+  painted: function() { var b = document.getElementById('tk-badge'); if (b) b.innerHTML = tkBadgeHtml_(); },
+  after: function(op, r, gone) {
+    var t = cqFind_('task', op.id);
+    if (op.kind === 'done') {
+      if (gone) {
+        cqDrop_('task', op.id);
+        miniToastLong_('「' + op.title + '」は、ほかの端末で削除されていました');
+        cqRender_(); return;
+      }
+      if (r.removedNextId) { cqDrop_('task', r.removedNextId); cqRender_(); }
+      if (r.nextTask) {
+        var n = r.nextTask;
+        if (n.classroom && cbTaskOnBoard_(n) && !cqFind_('task', n.id)) _tasks.push(n);
+        var d = String(n.dueDate || '').split('-');
+        miniToastLong_('次回分を ' + (+d[1]) + '/' + (+d[2]) + ' に作りました');
+        cqRender_();
+      }
+      return;
+    }
+    if (op.kind === 'edit' && (r.action === 'skipped_done' || r.action === 'skipped_missing')) {
+      var what = r.action === 'skipped_done' ? '完了' : '削除';
+      // どちらを残すかは人が選ぶ
+      if (confirm('「' + op.title + '」は、ほかの端末で' + what + 'されていました。\n\nこの編集を保存して、未完了のタスクに戻しますか？\n（キャンセルすると、' + what + 'のままにします）')) {
+        cqQueue_({ type: 'task', kind: 'edit', id: op.id, title: op.title, item: op.item, force: true });
+      } else {
+        cqDrop_('task', op.id);
+        cqRender_();
+      }
+      return;
+    }
+    if (t && r.gcalEventId !== undefined) {
+      t.gcalEventId = r.gcalEventId || ''; t.gcalCalId = r.gcalCalId || '';
+      if (op.kind === 'add' && r.gcalEventId) miniToast('📅 Gカレにも登録しました');
+    }
+  }
+};
 // 本日タブ・今週タブのチップはこの1つで作る
 function tkChip_(t, o) {
   var dn = t.status === 'done';
-  var uns = _tkFail && tkOpsOf_(t.id).length > 0;
-  var cls = dn ? 'tk-done' : o.ov ? 'chip-overdue' : (t.taskType === '授業内' ? 'chip-in' : 'chip-out');
   var popup = '<span class="t-popup">' +
     '<div class="t-popup-title">' + esc(t.title) + '</div>' +
     '<div class="t-popup-row"><span class="t-popup-label">期限</span><span class="t-popup-val">' + esc(t.dueDate || '—') + '</span></div>' +
@@ -13121,35 +13207,15 @@ function tkChip_(t, o) {
     '<div class="t-popup-row"><span class="t-popup-label">種別</span><span class="t-popup-val">' + esc(t.taskType || '—') + '</span></div>' +
     (t.memo ? '<div class="t-popup-memo">' + esc(t.memo) + '</div>' : '') +
     '</span>';
-  return '<span class="task-chip-1line ' + cls + (uns ? ' tk-uns' : '') + '" data-tk="' + esc(t.id) + '" data-ov="' + (o.ov ? 1 : '') + '" data-wk="' + (o.wk ? 1 : '') + '" onclick="openTaskModal(\'' + esc(t.id) + '\')">' +
-    '<button type="button" class="tk-ck" aria-label="' + (dn ? '完了を取り消す' : '完了にする') + '" onclick="event.stopPropagation();tkToggle_(\'' + esc(t.id) + '\')">' + (dn ? '✓' : '') + '</button>' +
-    '<span class="tk-nm">' + esc(t.title) + (t.assignee ? (o.wk ? ' ' : '　') + esc(t.assignee) : '') +
+  return '<span class="task-chip-1line ' + (dn ? '' : o.ov ? 'chip-overdue' : (t.taskType === '授業内' ? 'chip-in' : 'chip-out')) + cqCls_('task', t) + '"' + cqAttr_('task', t.id) +
+    ' data-ov="' + (o.ov ? 1 : '') + '" data-wk="' + (o.wk ? 1 : '') + '" onclick="openTaskModal(\'' + esc(t.id) + '\')">' +
+    cqCheckHtml_(dn, 'tkToggle_(\'' + esc(t.id) + '\')') +
+    '<span class="cq-nm">' + esc(t.title) + (t.assignee ? (o.wk ? ' ' : '　') + esc(t.assignee) : '') +
     (t.dueTime ? '<span style="font-size:10px;opacity:.7"> ' + esc(t.dueTime) + '</span>' : '') +
     (o.ov && !o.wk ? '<span style="font-size:10px;opacity:.8"> (' + esc(t.dueDate) + ')</span>' : '') + '</span>' +
-    (uns ? '<i class="tk-uns-l">未保存</i>' : '') + popup +
+    cqUnsavedHtml_('task', t.id) + popup +
     (o.wk || dn ? '' : '<span class="task-chip-del" onclick="event.stopPropagation();deleteTask(\'' + esc(t.id) + '\',this)" title="削除">×</span>') +
     '</span>';
-}
-// 押したチップだけを描き直す（画面全体を描き直すと、書きかけの追加欄が消えるため）
-function tkPaintEl_(el) {
-  var t = tkFind_(el.getAttribute('data-tk'));
-  if (t) el.outerHTML = tkChip_(t, { ov: !!el.getAttribute('data-ov'), wk: !!el.getAttribute('data-wk') });
-}
-function tkPaint_(id) {
-  Array.prototype.forEach.call(document.querySelectorAll('#main-content [data-tk]'), function(el) { if (el.getAttribute('data-tk') === id) tkPaintEl_(el); });
-  var b = document.getElementById('tk-badge'); if (b) b.innerHTML = tkBadgeHtml_();
-}
-function tkPaintAll_() {
-  Array.prototype.forEach.call(document.querySelectorAll('#main-content [data-tk]'), function(el) {
-    var want = _tkFail && tkOpsOf_(el.getAttribute('data-tk')).length > 0;
-    if (want !== el.classList.contains('tk-uns')) tkPaintEl_(el);
-  });
-}
-// 裏の処理からの描き直し。追加欄を開いているあいだは待つ（次に描き直すときに反映される）
-function tkRender_() {
-  if (_currentTab !== 'today' && _currentTab !== 'week') return;
-  var open = Array.prototype.some.call(document.querySelectorAll('.quick-add-form'), function(f) { return f.style.display !== 'none'; });
-  if (!open) renderCurrent();
 }
 function tkBadgeHtml_() {
   var iso = cbViewIso_();
@@ -13159,20 +13225,14 @@ function tkBadgeHtml_() {
   return n > 0 ? ' <span class="badge badge-red" style="font-size:10px">' + n + '</span>' : '';
 }
 function tkSyncHtml_() {
-  var n = tkMine_().length;
-  if (n && _tkFail) return '<span class="tk-sync ng">未保存 ' + n + '件</span>';
+  var n = cqMine_().filter(function(o) { return o.type === 'task'; }).length;
+  if (n && cqFailed_('task')) return '<span class="tk-sync ng">未保存 ' + n + '件</span>';
   if (n) return '<span class="tk-sync ing">保存中… ' + n + '件</span>';
-  return _tkSyncAt ? '<span class="tk-sync">サーバーに保存済み ' + _tkSyncAt + '</span>' : '';
+  return CQ_TYPES.task.syncAt ? '<span class="tk-sync">サーバーに保存済み ' + CQ_TYPES.task.syncAt + '</span>' : '';
 }
-function tkStat_() {
-  var el = document.getElementById('tk-sync'); if (el) el.innerHTML = tkSyncHtml_();
-  clUpdateSaveStat_();   // 右下の表示はチェックリストと同じ1つを使う
-}
-window.addEventListener('online', function() { tkFlush_(); });
-
-// ---------- 完了（○）・取り消し ----------
+// ○・取り消し
 function tkToggle_(id) {
-  var t = tkFind_(id); if (!t) return;
+  var t = cqFind_('task', id); if (!t) return;
   var v = t.status !== 'done';
   if (v) {
     t._prevStatus = t.status || 'todo';
@@ -13185,19 +13245,19 @@ function tkToggle_(id) {
     t.status = t._prevStatus || 'todo';
   }
   t.updatedAt = new Date().toISOString();
-  _tkKeep[id] = 1;
-  tkQueue_({ kind: 'done', id: id, title: t.title, v: v, prevStatus: t._prevStatus || 'todo', log: t._log || '', task: tkClean_(t) });
-  tkPaint_(id);
+  cqHold_('task', id);
+  cqQueue_({ type: 'task', kind: 'done', id: id, title: t.title, v: v, prevStatus: t._prevStatus || 'todo', log: t._log || '', item: cqClean_(t) });
+  cqPaint_('task', id);
 }
 // 詳細の窓の［完了］。○と同じ動き
 function completeTask() {
-  var t = tkFind_(_currentTaskId);
+  var t = cqFind_('task', _currentTaskId);
   closeTaskModal();
   if (t && t.status !== 'done') tkToggle_(t.id);
 }
 
 function submitTaskEdit() {
-  var t = tkFind_(_currentTaskId);
+  var t = cqFind_('task', _currentTaskId);
   if (!t) return;
   var val = function(id) { return (document.getElementById(id) || {}).value; };
   Object.assign(t, {
@@ -13209,7 +13269,7 @@ function submitTaskEdit() {
     memo:      val('te-memo'),
     updatedAt: new Date().toISOString()
   });
-  tkQueue_({ kind: 'edit', id: t.id, title: t.title, task: tkClean_(t) });
+  cqQueue_({ type: 'task', kind: 'edit', id: t.id, title: t.title, item: cqClean_(t) });
   closeTaskModal();
   renderCurrent();
 }
@@ -13225,11 +13285,11 @@ function getTodayStr() {
 
 // ========== タスク削除 ==========
 function deleteTask(taskId, btn) {
-  var t = tkFind_(taskId);
+  var t = cqFind_('task', taskId);
   if (!t) return;
   if (!confirm('「' + t.title + '」を削除しますか？\nタスクマネージャーからも削除されます。')) return;
   _tasks = _tasks.filter(function(x) { return x.id !== taskId; });
-  tkQueue_({ kind: 'del', id: taskId, title: t.title });
+  cqQueue_({ type: 'task', kind: 'del', id: taskId, title: t.title });
   renderCurrent();
 }
 
@@ -13305,8 +13365,8 @@ function submitQuickAdd(uid, classroom, taskType) {
 
   _tasks.push(newTask);
   // GカレはTask Manager GAS側のsaveTaskが条件判定して自動で作る（2026-06-14 完全一本化）。
-  // ClassBoardから createCalendarEvent を直接叩かない（二重になる）。gcalEventId は tkAfterOk_ が書き戻す。
-  tkQueue_({ kind: 'add', id: newTask.id, title: title, task: tkClean_(newTask) });
+  // ClassBoardから createCalendarEvent を直接叩かない（二重になる）。gcalEventId は CQ_TYPES.task.after が書き戻す。
+  cqQueue_({ type: 'task', kind: 'add', id: newTask.id, title: title, item: cqClean_(newTask) });
   renderCurrent();
 }
 
@@ -13334,7 +13394,7 @@ function cbTaskOnBoard_(t) {
 function autoCarryOverTasks(taskUrl) {
   var today = getTodayStr();
   var targets = (_tasks || []).filter(function(t) {
-    return t.dueDate && t.dueDate < today && t.status !== 'done' && cbTaskOnBoard_(t) && !_tkCarry[t.id] && !tkOpsOf_(t.id).length;
+    return t.dueDate && t.dueDate < today && t.status !== 'done' && cbTaskOnBoard_(t) && !_tkCarry[t.id] && !cqOpsOf_('task', t.id).length;
   });
   if (targets.length === 0) return;
 
@@ -13345,23 +13405,23 @@ function autoCarryOverTasks(taskUrl) {
   function processNext() {
     if (queue.length === 0) {
       if (moved) miniToast('期限切れタスクを ' + moved + ' 件、今日に持越しました');
-      tkRender_();
-      tkFlush_();
+      cqRender_();
+      cqFlush_();
       return;
     }
-    var t = tkFind_(queue.shift());
+    var t = cqFind_('task', queue.shift());
     // 待っているあいだに完了・編集・削除されたものは送らない（2026-12-24）
-    if (!t || t.status === 'done' || tkOpsOf_(t.id).length || !(t.dueDate < today)) { processNext(); return; }
+    if (!t || t.status === 'done' || cqOpsOf_('task', t.id).length || !(t.dueDate < today)) { processNext(); return; }
     t.memo = t.memo ? t.memo + '\n' + logEntry : logEntry;
     t.dueDate = today;
     _tkCarry[t.id] = 1;
     // updateOnly＝ほかの端末で完了・削除ずみの行には書かない（2026-12-24）
-    callGas(taskUrl, { action: 'saveTask', task: JSON.stringify(tkClean_(t)), updateOnly: '1' }, function(res) {
+    callGas(taskUrl, { action: 'saveTask', task: JSON.stringify(cqClean_(t)), updateOnly: '1' }, function(res) {
       delete _tkCarry[t.id];
       if (res && res.success) {
-        _tkOk[t.id] = { at: Date.now(), kind: 'edit' };
+        _cqOk[cqRef_('task', t.id)] = { at: Date.now(), kind: 'edit' };
         if (res.action === 'skipped_done' || res.action === 'skipped_missing') {
-          if (!tkOpsOf_(t.id).length) _tasks = _tasks.filter(function(x) { return x.id !== t.id; });
+          if (!cqOpsOf_('task', t.id).length) _tasks = _tasks.filter(function(x) { return x.id !== t.id; });
         } else moved++;
       }
       processNext();
@@ -14167,13 +14227,13 @@ function clSaveStatEl_() {
 
 function clUpdateSaveStat_() {
   var el = clSaveStatEl_();
-  var total = clPendingCount_() + _clSendingN + tkMine_().length;   // タスクも同じ表示にまとめる（2026-12-24）
+  var total = clPendingCount_() + _clSendingN + cqMine_().length;   // タスクも同じ表示にまとめる（2026-12-24）
   if (_clStatHideTimer) { clearTimeout(_clStatHideTimer); _clStatHideTimer = null; }
 
-  if ((_clFailStreak >= 2 || _tkFail) && total > 0) {
+  if ((_clFailStreak >= 2 || cqFailed_()) && total > 0) {
     el.style.background = '#fee2e2'; el.style.color = '#b91c1c'; el.style.borderColor = '#fecaca';
     el.innerHTML = '⚠ 未保存 ' + total + '件'
-      + '（自動で送り直します）<button onclick="clFlushQueue_();tkFlush_()" style="border:1px solid #fca5a5;background:#fff;color:#b91c1c;'
+      + '（自動で送り直します）<button onclick="clFlushQueue_();cqFlush_()" style="border:1px solid #fca5a5;background:#fff;color:#b91c1c;'
       + 'border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer">再送</button>';
     el.style.display = 'inline-flex';
     return;
@@ -14193,15 +14253,15 @@ function clUpdateSaveStat_() {
 
 // 未送信を残したまま画面を離れさせない
 window.addEventListener('beforeunload', function(ev) {
-  if (_clSending || clPendingCount_() > 0 || tkMine_().length) {
-    clFlushQueue_(); tkFlush_();
+  if (_clSending || clPendingCount_() > 0 || cqMine_().length) {
+    clFlushQueue_(); cqFlush_();
     ev.preventDefault();
     ev.returnValue = '';
     return '';
   }
 });
 document.addEventListener('visibilitychange', function() {
-  if (document.visibilityState === 'hidden') { clFlushQueue_(); tkFlush_(); }
+  if (document.visibilityState === 'hidden') { clFlushQueue_(); cqFlush_(); }
 });
 
 function clChipClick(clId, idx, chipEl) {
@@ -16773,16 +16833,17 @@ var TL_GRADES = [].concat.apply([], TL_GRADE_GROUPS.map(function(g) { return g.i
 var TL_SUBJECTS = ['英語','数学','国語','理科','地理','歴史','公民'];
 function tlGradeLabel_(g) { return g === '高校' ? '高校生' : g; }
 
-function tlApplyData_(lends, texts) {
+function tlApplyData_(lends, texts, startedAt) {
   _tlLoaded = true;
-  if (Array.isArray(lends) && Array.isArray(texts)) { _textLends = lends; _textMaster = texts; _tlFailed = false; }
+  if (Array.isArray(lends) && Array.isArray(texts)) { cqMerge_('lend', lends, startedAt || 0); _textMaster = texts; _tlFailed = false; }
   else { _tlFailed = true; }
 }
 // まとめ取得に載っていないとき（GAS貼り替え前・従来経路）の単独取得
 function tlLoad_(taskUrl, cb) {
   if (!taskUrl) { tlApplyData_(null, null); if (cb) cb(); return; }
+  var startedAt = Date.now();
   callGas(taskUrl, { action: 'getTextLendData' }, function(res) {
-    if (res && res.success) tlApplyData_(res.lends, res.texts); else tlApplyData_(null, null);
+    if (res && res.success) tlApplyData_(res.lends, res.texts, startedAt); else tlApplyData_(null, null);
     if (cb) cb();
   }, 'GET', true, 2);
 }
@@ -16803,37 +16864,41 @@ function tlTextLabel_(l) {
 function tlStudentOf_(l) { return cbFindStudent_(l.studentId, l.studentName, 'テキスト貸出'); }
 
 // ── 本日タブの帯 ──
+// 貸出のチップ。帯と、押したときの描き直しの両方で使う
+function tlChip_(l) {
+  var base = cbViewIso_();   // 先の日を見ているときはその日を基準に色を付ける（翌日分の印刷用）
+  var cls = '', due = '';
+  if (l.dueDate) {
+    cls = l.dueDate < base ? ' overdue' : (l.dueDate === base ? ' due-today' : '');
+    due = '<span class="lc-due">回収' + (l.dueDate === base ? (cbIsFutureView_() ? 'この日' : '今日') : tlMd_(l.dueDate)) + '</span>';
+  }
+  // 川上さん指示(2026-10-09)：ホバーの説明は出さない。メモはチップを押して開く画面で見る。📝はメモがある印だけ
+  var memoMark = l.memo ? '<span class="lc-due">📝</span>' : '';
+  // 2026-10-09 川上さん指示：ホバーで情報（メモ含む）を出す。タスクのチップと同じ小窓（t-popup）を使う。操作の説明文は入れない
+  var tg = [l.textGrade ? tlGradeLabel_(l.textGrade) : '', l.textSubject].filter(Boolean).join('・');
+  var popup = '<span class="t-popup">' +
+    '<div class="t-popup-title">' + esc(l.studentName) + '</div>' +
+    '<div class="t-popup-row"><span class="t-popup-label">テキスト</span><span class="t-popup-val">' + esc(l.textName) + (tg ? '（' + esc(tg) + '）' : '') + '</span></div>' +
+    '<div class="t-popup-row"><span class="t-popup-label">貸した日</span><span class="t-popup-val">' + (l.lentDate ? tlMdw_(l.lentDate) : '—') + '</span></div>' +
+    '<div class="t-popup-row"><span class="t-popup-label">回収日</span><span class="t-popup-val">' + (l.dueDate ? tlMdw_(l.dueDate) : 'なし') + '</span></div>' +
+    (l.memo ? '<div class="t-popup-memo">' + esc(l.memo) + '</div>' : '') +
+    '</span>';
+  return '<span class="lend-chip' + (l.returnedDate ? '' : cls) + cqCls_('lend', l) + '"' + cqAttr_('lend', l.id) + ' onclick="tlOpenDetail_(\'' + esc(l.id) + '\')">' +
+    cqCheckHtml_(!!l.returnedDate, 'tlToggle_(\'' + esc(l.id) + '\')') +
+    '<span class="lc-name cq-nm">' + esc(tlFirstName_(l.studentName)) + '</span><span class="cq-nm">' + tlTextLabel_(l) + '</span>' + (l.returnedDate ? '' : due) + memoMark + cqUnsavedHtml_('lend', l.id) + popup + '</span>';
+}
+function tlCount_() { return _textLends.filter(function(l) { return !l.returnedDate; }).length; }
 function textLendBarHtml_() {
   if (!_tlLoaded) return '';
   if (_tlFailed) {
     return '<div class="lend-bar-err">&#9888; テキスト貸出を読み込めませんでした（表示されていないだけで、データは消えていません）' +
       '<button class="btn-sm" onclick="tlReloadAndRender_()" style="margin-left:8px;border:1px solid #dc2626;color:#dc2626;background:#fff;border-radius:5px;padding:2px 8px;cursor:pointer">&#128260; 再読み込み</button></div>';
   }
-  var act = _textLends.filter(function(l) { return !l.returnedDate; });
+  var act = _textLends.filter(function(l) { return cqShow_('lend', l); });   // 押したばかりの回収済みは灰色で残す
   if (!act.length) return '';
-  var base = cbViewIso_();   // 先の日を見ているときはその日を基準に色を付ける（翌日分の印刷用）
   act = act.slice().sort(function(a, b) { var da = a.dueDate || '9999', db = b.dueDate || '9999'; return da < db ? -1 : da > db ? 1 : 0; });
-  var chips = act.map(function(l) {
-    var cls = '', due = '';
-    if (l.dueDate) {
-      cls = l.dueDate < base ? ' overdue' : (l.dueDate === base ? ' due-today' : '');
-      due = '<span class="lc-due">回収' + (l.dueDate === base ? (cbIsFutureView_() ? 'この日' : '今日') : tlMd_(l.dueDate)) + '</span>';
-    }
-    // 川上さん指示(2026-10-09)：ホバーの説明は出さない。メモはチップを押して開く画面で見る。📝はメモがある印だけ
-    var memoMark = l.memo ? '<span class="lc-due">📝</span>' : '';
-    // 2026-10-09 川上さん指示：ホバーで情報（メモ含む）を出す。タスクのチップと同じ小窓（t-popup）を使う。操作の説明文は入れない
-    var tg = [l.textGrade ? tlGradeLabel_(l.textGrade) : '', l.textSubject].filter(Boolean).join('・');
-    var popup = '<span class="t-popup">' +
-      '<div class="t-popup-title">' + esc(l.studentName) + '</div>' +
-      '<div class="t-popup-row"><span class="t-popup-label">テキスト</span><span class="t-popup-val">' + esc(l.textName) + (tg ? '（' + esc(tg) + '）' : '') + '</span></div>' +
-      '<div class="t-popup-row"><span class="t-popup-label">貸した日</span><span class="t-popup-val">' + (l.lentDate ? tlMdw_(l.lentDate) : '—') + '</span></div>' +
-      '<div class="t-popup-row"><span class="t-popup-label">回収日</span><span class="t-popup-val">' + (l.dueDate ? tlMdw_(l.dueDate) : 'なし') + '</span></div>' +
-      (l.memo ? '<div class="t-popup-memo">' + esc(l.memo) + '</div>' : '') +
-      '</span>';
-    return '<span class="lend-chip' + cls + '" onclick="tlOpenDetail_(\'' + esc(l.id) + '\')">' +
-      '<span class="lc-name">' + esc(tlFirstName_(l.studentName)) + '</span><span>' + tlTextLabel_(l) + '</span>' + due + memoMark + popup + '</span>';
-  }).join('');
-  return '<div class="lend-bar"><span class="lend-bar-label"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>貸出中（' + act.length + '）</span>' +
+  var chips = act.map(tlChip_).join('');
+  return '<div class="lend-bar"><span class="lend-bar-label"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>貸出中（<span id="tl-count">' + tlCount_() + '</span>）</span></span>' +
     '<div class="lend-chips">' + chips + '</div></div>';
 }
 
@@ -17003,13 +17068,42 @@ function openTextLendAdd() {
   openModal('modal-tl-add');
 }
 
-function tlSave_(lend, okMsg, onFail) {
-  var url = tlTaskUrl_();
-  if (!url) { miniToast('タスクマネージャーGAS URLが未設定です'); if (onFail) onFail(); return; }
-  callGas(url, { action: 'saveTextLend', lend: JSON.stringify(lend) }, function(res) {
-    if (res && res.success) { if (okMsg) miniToast(okMsg); }
-    else { miniToast('保存できませんでした。画面を最新に戻します'); if (onFail) onFail(); tlReloadAndRender_(); }
-  }, 'POST', true);
+/* 完了の部品（cq）に載せる：回収済み＝完了【2026-12-24 川上さん】
+ *  送るのは変えた項目だけ（回収した日／日付とメモ）。生徒名とテキスト名は、行が消えていたときに空の行を作らないために付ける
+ *  （GASは、行があるときは名前を書かない）。 */
+CQ_TYPES.lend = {
+  list: function() { return _textLends; },
+  setList: function(a) { _textLends = a; },
+  done: function(l) { return !!l.returnedDate; },
+  url: tlTaskUrl_,
+  goneOk: function(op) { return op.kind === 'del'; },
+  params: function(op) {
+    if (op.kind === 'del') return { action: 'deleteTextLend', id: op.id };
+    var l = op.item, o = { id: op.id, by: op.by, studentId: l.studentId, studentName: l.studentName, textName: l.textName, textGrade: l.textGrade, textSubject: l.textSubject };
+    if (op.kind === 'done') o.returnedDate = l.returnedDate;
+    else { o.lentDate = l.lentDate; o.dueDate = l.dueDate; o.memo = l.memo; }
+    return { action: 'saveTextLend', lend: JSON.stringify(o) };
+  },
+  apply: function(l, ops) {
+    var o = Object.assign({}, l);
+    ops.forEach(function(p) {
+      if (p.kind === 'done') o.returnedDate = p.item.returnedDate;
+      else { o.lentDate = p.item.lentDate; o.dueDate = p.item.dueDate; o.memo = p.item.memo; }
+    });
+    return o;
+  },
+  chip: function(l) { return tlChip_(l); },
+  painted: function() { var c = document.getElementById('tl-count'); if (c) c.textContent = tlCount_(); },
+  after: function() {}
+};
+function tlQueue_(kind, l) { cqQueue_({ type: 'lend', kind: kind, id: l.id, title: l.studentName + '　' + l.textName, by: getUserName(), item: cqClean_(l) }); }
+// ○＝回収済み／もう一度＝戻す。回収した日は実際の今日（表示日ではない）
+function tlToggle_(id) {
+  var l = cqFind_('lend', id); if (!l) return;
+  l.returnedDate = l.returnedDate ? '' : isoDate(new Date());
+  cqHold_('lend', id);
+  tlQueue_('done', l);
+  cqPaint_('lend', id);
 }
 
 function tlSubmit_() {
@@ -17030,8 +17124,8 @@ function tlSubmit_() {
     memo: (document.getElementById('tl-memo').value || '').trim()   // 2026-10-09 川上さん指示：最後にメモ欄
   };
   _textLends.push(lend);
+  tlQueue_('add', lend);
   closeModal('modal-tl-add'); tlRerender_();
-  tlSave_(lend, '貸出を登録しました', function() { _textLends = _textLends.filter(function(x) { return x.id !== lend.id; }); tlRerender_(); });
 }
 
 // ── チップを押したとき ──
@@ -17046,25 +17140,23 @@ function tlOpenDetail_(id) {
   var cands = tlDueCandidates_(tlStudentOf_(l), isoDate(new Date()));
   _tlDue.d = !l.dueDate ? { mode: 'none', val: '' } : (cands.indexOf(l.dueDate) !== -1 ? { mode: 'cand', val: l.dueDate } : { mode: 'pick', val: l.dueDate });
   tlRenderDue_('d');
+  // 回収済み（灰色）のチップからは、中身を見るだけ。戻してから直す（タスクと同じ）
+  document.getElementById('tl-d-collect').style.display = document.getElementById('tl-d-save').style.display = l.returnedDate ? 'none' : '';
   openModal('modal-tl-detail');
 }
 function tlSaveDetail_() {
   var l = _textLends.find(function(x) { return x.id === _tlCurId; }); if (!l) return;
-  var prev = { lentDate: l.lentDate, dueDate: l.dueDate, memo: l.memo };
   l.dueDate = tlDueValue_('d');
   l.lentDate = document.getElementById('tl-d-lent').value || l.lentDate;
   l.memo = (document.getElementById('tl-d-memo').value || '').trim();
+  tlQueue_('edit', l);
   closeModal('modal-tl-detail'); tlRerender_();
-  tlSave_({ id: l.id, lentDate: l.lentDate, dueDate: l.dueDate, memo: l.memo, by: getUserName() }, '保存しました（回収日：' + (l.dueDate ? tlMd_(l.dueDate) : 'なし') + '）',
-    function() { l.lentDate = prev.lentDate; l.dueDate = prev.dueDate; l.memo = prev.memo; tlRerender_(); });
 }
+// 詳細の窓の［回収済み］。○と同じ動き
 function tlCollect_() {
-  var l = _textLends.find(function(x) { return x.id === _tlCurId; }); if (!l) return;
-  var day = isoDate(new Date());   // 回収した日は実際の今日（表示日ではない）
-  l.returnedDate = day;
-  closeModal('modal-tl-detail'); tlRerender_();
-  tlSave_({ id: l.id, returnedDate: day, by: getUserName() }, tlFirstName_(l.studentName) + 'の ' + l.textName + ' を回収済みにしました',
-    function() { l.returnedDate = ''; tlRerender_(); });
+  var l = cqFind_('lend', _tlCurId);
+  closeModal('modal-tl-detail');
+  if (l && !l.returnedDate) tlToggle_(l.id);
 }
 function tlAskDelete_(msg, sub, fn) {
   document.getElementById('tl-cf-msg').textContent = msg;
@@ -17077,11 +17169,8 @@ function tlDeleteLend_() {
   tlAskDelete_(tlFirstName_(l.studentName) + 'の「' + l.textName + '」の貸出を削除しますか？',
     '間違えて登録したときに使います。返ってきたときは「回収済み」を押してください（記録が残ります）。', function() {
     _textLends = _textLends.filter(function(x) { return x.id !== l.id; });
+    cqQueue_({ type: 'lend', kind: 'del', id: l.id, title: l.studentName + '　' + l.textName });
     closeModal('modal-tl-detail'); tlRerender_();
-    callGas(tlTaskUrl_(), { action: 'deleteTextLend', id: l.id }, function(res) {
-      if (res && res.success) miniToast('削除しました');
-      else { miniToast('削除できませんでした。画面を最新に戻します'); tlReloadAndRender_(); }
-    }, 'POST', true);
   });
 }
 
