@@ -910,6 +910,43 @@ td.jxc-past .jxc-js { background:#86efac; color:#14532d; }
 .tk-sync { font-size: 11px; font-weight: 400; color: #15803d; white-space: nowrap; }
 .tk-sync.ng { color: #b91c1c; font-weight: 700; }
 .tk-sync.ing { color: #3730a3; }
+/* 休校日（2026-12-24） */
+.kd-off-bar { background: #334155; color: #fff; border-radius: var(--radius); padding: 14px 20px; margin-bottom: 12px; font-size: 26px; font-weight: 900; text-align: center; letter-spacing: .06em; }
+.kd-off-bar span { font-size: 15px; font-weight: 500; margin-left: 14px; letter-spacing: 0; }
+.kd-off-bar.p { font-size: 18px; line-height: 1.6; letter-spacing: .02em; }
+.classroom-block.kd-x .classroom-block-header { background: #64748b !important; }
+.kd-pill { background: #fff; color: #334155; border-radius: 4px; padding: 1px 8px; font-size: 12px; margin-left: 9px; }
+.kd-ct { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; background: rgba(255,255,255,.75); border-bottom: 1px solid rgba(0,0,0,.08); }
+.kd-ct > span { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 3px 4px 3px 10px; font-size: 12px; }
+.kd-ct > span.z { background: #e2e8f0; border-color: #94a3b8; font-weight: 700; }
+.kd-ct button { border: 1px solid #94a3b8; background: #fff; border-radius: 5px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+.kd-ct button.bk { border-color: #f59e0b; color: #92400e; background: #fffbeb; font-weight: 700; }
+.kd-po { display: inline-block; background: #334155; color: #fff; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; margin-left: 6px; }
+.wg-head .kd-po { margin: 2px 1px 0; font-size: 9.5px; padding: 0 4px; }
+.wg-head.kd-off { background: #334155 !important; color: #fff; }
+.wg-head.kd-off .wg-date { color: #cbd5e1; }
+.kd-w { font-size: 15px; letter-spacing: .12em; margin-left: 8px; }
+.week-grid .wg-cell.kd-cl { background: #dfe3e9 !important; }
+.kd-yy { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 16px; }
+.kd-pg { background: #fff; border: 1px solid var(--border); border-top: 5px solid; border-radius: var(--radius); padding: 12px 14px; }
+.kd-pg.k { border-top-color: var(--kitakurihama-header); } .kd-pg.u { border-top-color: var(--kurihama-header); }
+.kd-pg h3 { margin: 2px 0 10px; font-size: 16px; text-align: center; }
+.kd-yr { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 16px; }
+.kd-yr h4 { margin: 0 0 2px; font-size: 13px; }
+.kd-ym { border-collapse: collapse; width: 100%; table-layout: fixed; border: 2px solid #111; background: #fff; }
+.kd-ym th, .kd-ym td { border: 1px solid #111; height: 22px; padding: 0; text-align: center; font-size: 12px; vertical-align: middle; position: relative; }
+.kd-ym th { font-weight: 500; height: 19px; font-size: 11px; } .kd-ym th.sun { color: red; background: #e6b8b7; }
+.kd-ym td[onclick] { cursor: pointer; } .kd-ym td[onclick]:hover { outline: 2px solid #334155; outline-offset: -1px; }
+.kd-ym i { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 25px; height: 19px; border: 2px solid transparent; border-radius: 50%; } .kd-ym i.o { border-color: #000; }
+.kd-ym u { position: absolute; right: 0; bottom: 0; font-size: 8px; line-height: 9px; text-decoration: none; background: #334155; color: #fff; padding: 0 1px; }
+.kd-P { background: #e6b8b7; } .kd-B { background: #00b0f0; } .kd-r { color: red; } .kd-g { color: #00a040; } .kd-B.kd-g { color: #e2f5c4; }
+.kd-ym td.nw { box-shadow: inset 0 0 0 2px var(--crimson); }
+.kd-lg { margin-top: 10px; font-size: 12px; } .kd-lg p { margin: 3px 0; display: flex; align-items: center; gap: 8px; }
+.kd-lg i { flex: none; width: 42px; height: 18px; border: 1px solid #111; font-style: normal; text-align: center; line-height: 17px; font-size: 11px; } .kd-lg i.o { border: 2px solid #000; border-radius: 50%; width: 26px; margin: 0 8px; }
+.kd-lg i.e { background: linear-gradient(90deg, #fff 50%, #00b0f0 50%); }
+.kd-rw { display: flex; align-items: center; gap: 12px; padding: 7px 0; } .kd-rw b { width: 74px; }
+.kd-seg button { border: 1px solid var(--border); background: #fff; padding: 7px 14px; font-size: 12px; margin-left: -1px; cursor: pointer; } .kd-seg button.on { background: #334155; color: #fff; border-color: #334155; }
+@media print { .kd-ct { display: none !important; } .wg-head.kd-off, .kd-po, .week-grid .wg-cell.kd-cl, .classroom-block.kd-x .classroom-block-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 @media print { .cq-ck, .tk-sync, .cq-uns-l, .cq-done { display: none !important; } }
 .chip-overdue { background: #fff1f1; color: var(--crimson); border: 1px solid #fecaca; }
 /* 欠席ボタン */
@@ -2362,6 +2399,7 @@ table.tt-conf th { background: var(--surface); font-size: 11.5px; }
     <div class="nav-item" onclick="switchTab('exam')" id="nav-exam"><span class="icon"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></span> 定期テスト</div>
     <div class="nav-item" onclick="switchTab('jishu')" id="nav-jishu"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span> 自習</div>
     <div class="nav-item" onclick="switchTab('absence')" id="nav-absence"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></span> 欠席・振替</div>
+    <div class="nav-item" onclick="switchTab('holiday')" id="nav-holiday"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="13" x2="15" y2="18"/><line x1="15" y1="13" x2="9" y2="18"/></svg></span> 休校日</div>
     <div class="nav-item" onclick="switchTab('settings')" id="nav-settings"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span> 設定</div>
   </div>
   <div class="nav-footer">
@@ -2584,6 +2622,7 @@ var _koushuModeUserOverride = null; // null=自動, true=手動ON, false=手動O
 // 川上さん指示(2026-08-25)：読み込めていないのを「データが無い」と誤認させない。
 //  各データが「まだ来ていない(false)」「来た(true)」を持ち、失敗は _cbFail に立てる。
 //  空表示の分岐は必ず cbEmptyHtml_ を通す（直接「ありません」を返さない）。
+var _kdIdx = null;            // 休校日（2026-12-24）。null＝まだ読めていない（休校日を見ない）。形は CbLesson.schoolDayIndex
 var _cbLoaded = { students: false, absence: false, periods: false, assigns: false, works: false, cal: false, staff: false, jishu: false, trial: false };
 var _cbFail   = { students: false, absence: false, periods: false, assigns: false, works: false, cal: false, staff: false, jishu: false, trial: false };
 /* 体験生の予定（2026-10-30）。会員管理の問い合わせカードで「体験アポ済」にした体験。起動まとめ取得に相乗りして届く。
@@ -2994,7 +3033,7 @@ var _tkBulkMode = ''; // '' | 'skip' | 'force'（一括登録の重複ダイア�
 
 // トップバーのタイトルエリアを更新（モードバッジ付き）
 function updateTopTitle(tab) {
-  var baseTitles = { jishu: '自習の一覧', today: '本日の時間割', week: '今週の時間割', shift: 'スタッフ勤務割', school: '学校マスタ・小テスト', exam: '定期テスト対策', settings: '設定', absence: '欠席・振替管理' };
+  var baseTitles = { holiday: '休校日', jishu: '自習の一覧', today: '本日の時間割', week: '今週の時間割', shift: 'スタッフ勤務割', school: '学校マスタ・小テスト', exam: '定期テスト対策', settings: '設定', absence: '欠席・振替管理' };
   var baseTitle = baseTitles[tab] || 'Class Board';
   var el = document.getElementById('top-title');
   if (!el) return;
@@ -3359,7 +3398,9 @@ function loadAll() {
 
   if (studentUrl) {
     p1++;
+    var startedAtS = Date.now();
     callGas(studentUrl, { action: 'getClassBoardBootstrap', periodId: cbBootPid_() }, function(res) {
+      if (res && Array.isArray(res.schoolDays)) kdMerge_(res.schoolDays, startedAtS);   // 休校日（2026-12-24）
       if (res && res.success && Array.isArray(res.students)) cbApplyStudentBootstrap_(res);
       else legacyStudentPhase1();   // p1を積んでから下のd1()が走る（順番を入れ替えないこと）
       d1();
@@ -3503,6 +3544,7 @@ function renderCurrent() {
     case 'exam':     renderExam();     break;
     case 'settings': renderSettings(); break;
     case 'absence':  renderAbsence();  break;
+    case 'holiday':  kdRender();       break;   // 2026-12-24：休校日
     case 'jishu':    renderJishuList(); break;   // 2026-11-08：自習の一覧
   }
 }
@@ -5479,7 +5521,7 @@ function renderToday() {
           return studentChipHtml(o.s, { classroom: cr, komaTime: kt, youbi: todayYoubi, dateStr: todayIso, koushuNormalMode: true });
         }).join('');
         _tblocks.push({ t: _tkTimeKey_(kt), html: '<div class="koma-block">' +
-          '<div class="koma-time">⏰ ' + esc(kt) + countHtml + '</div>' +
+          '<div class="koma-time">⏰ ' + esc(kt) + countHtml + kdKomaBadge_(cr, kt, todayIso, todayYoubi, true) + '</div>' +
           '<div class="koma-students" data-date="' + todayIso + '" data-koma="' + esc(kt) + '" data-classroom="' + esc(cr) + '">' +
             staffChipsHtml_(todayIso, todayYoubi, cr, kt) + chips + cbOnlineRowHtml_(_cnt.onlineNames, _cnt.onlineStruck) + '</div>' +
           '</div>' });
@@ -5489,7 +5531,7 @@ function renderToday() {
       }
       var crCls = cr === '北久里浜' ? ' cr-kita' : ' cr-kuri';
       var komaBlocksHtml = _tblocks.sort(function(a,b){ return a.t - b.t; }).map(function(x){ return x.html; }).join('');
-      return '<div class="classroom-block' + crCls + '"><div class="classroom-block-header">🏫 ' + cr + '</div>' + komaBlocksHtml + '</div>';
+      return '<div class="classroom-block' + crCls + kdCls_(cr, todayIso) + '"><div class="classroom-block-header">🏫 ' + cr + kdPillHtml_(cr, todayIso) + '</div>' + kdCtlHtml_(cr, todayIso) + komaBlocksHtml + '</div>';
     }).join('');
   } else {
     // 通常モード表示
@@ -5537,14 +5579,14 @@ function renderToday() {
             // 川上さん確定(2026-08-26)：オンラインだけの子はチップを出さず、コマの一番下にまとめる
             var chipsHtml = _roster.filter(function(o){ return o.cat !== 'online'; }).map(function(o){ return o.html; }).join('');
             return '<div class="koma-block">' +
-              '<div class="koma-time">⏰ ' + esc(kt) + countHtml + jishuAddBtnHtml_(cr, kt, todayIso, false) + '</div>' +
+              '<div class="koma-time">⏰ ' + esc(kt) + countHtml + kdKomaBadge_(cr, kt, todayIso, todayYoubi, false, jukenStudents.length) + jishuAddBtnHtml_(cr, kt, todayIso, false) + '</div>' +
               '<div class="koma-students" data-date="' + todayIso + '" data-koma="' + esc(kt) + '" data-classroom="' + esc(cr) + '">' +
                 staffChipsHtml_(todayIso, todayYoubi, cr, kt) + chipsHtml + jukenBlock + cbOnlineRowHtml_(_cnt.onlineNames, _cnt.onlineStruck) + '</div>' +
               '</div>';
           }).join('')
         : cbEmptyHtml_(['students','periods','assigns'], '時間割', '<div class="koma-empty">本日の授業はありません</div>', false);
       var crCls = cr === '北久里浜' ? ' cr-kita' : ' cr-kuri';
-      return '<div class="classroom-block' + crCls + '"><div class="classroom-block-header">🏫 ' + cr + '</div>' + komaHtml + '</div>';
+      return '<div class="classroom-block' + crCls + kdCls_(cr, todayIso) + '"><div class="classroom-block-header">🏫 ' + cr + kdPillHtml_(cr, todayIso) + '</div>' + kdCtlHtml_(cr, todayIso) + komaHtml + '</div>';
     }).join('');
   }
 
@@ -5660,6 +5702,7 @@ function renderToday() {
     '</div>' +
     '<div class="print-header">本日の時間割　' + todayLabel + '　' + _currentClassroom + '</div>' +
     cbDateNavHtml_() +
+    kdBannerHtml_(todayIso) +   // 休校日（2026-12-24）
     alerts +
     ttTodayBandHtml_() +   // テスト対策タスク（2026-11-18）：テスト対策期間だけ、チェックリストの上
     checklistBarHtml() +
@@ -6142,8 +6185,8 @@ function buildWeekGrid(days, todayIso) {
       var iso = isoDate(d);
       var todayCls = iso === todayIso ? ' today-col' : '';
       var emptyCls = dayHasAny[i] ? '' : ' day-empty';
-      return '<div class="wg-head' + todayCls + emptyCls + '">' +
-        YOUBIS[i] + '<div class="wg-date">' + (d.getMonth()+1) + '/' + d.getDate() + '</div>' +
+      return '<div class="wg-head' + todayCls + emptyCls + (dayHasAny[i] && kdClosed_(cr, iso) ? ' kd-off' : '') + '">' +
+        YOUBIS[i] + (dayHasAny[i] && kdClosed_(cr, iso) ? '<b class="kd-w">休校</b>' : '') + '<div class="wg-date">' + (d.getMonth()+1) + '/' + d.getDate() + '</div>' + (dayHasAny[i] ? kdPartHtml_(cr, iso) : '') +
         '</div>';
     }).join('');
 
@@ -6253,7 +6296,7 @@ function buildWeekGrid(days, todayIso) {
         var _kOnlRow = cbOnlineRowHtml_(_kCnt.onlineNames, _kCnt.onlineStruck);
         var _kChipsOut = allKObjs.map(function(o, _n){ return { cat: _kItems[_n].cat, html: allKChips[_n] }; })
           .filter(function(x){ return x.cat !== 'online'; }).map(function(x){ return x.html; });
-        return '<div class="wg-cell' + todayCls + emptyCls + '" data-date="' + iso + '" data-koma="' + esc(kt) + '" data-classroom="' + esc(cr) + '">' +
+        return '<div class="wg-cell' + todayCls + emptyCls + kdCellCls_(cr, kt, iso, YOUBIS[i], true) + '" data-date="' + iso + '" data-koma="' + esc(kt) + '" data-classroom="' + esc(cr) + '">' +
           (function(){
             // 🚨 生徒0人のコマでも先生チップは出す（機能仕様書5-2）。この条件式に入れ忘れると先生チップが消える
             var _kStaff = staffChipsHtml_(iso, YOUBIS[i], cr, kt);
@@ -6284,7 +6327,7 @@ function buildWeekGrid(days, todayIso) {
           jukenStu.map(function(s){ return studentChipHtml(s,{classroom:cr,komaTime:'19:00〜21:30',youbi:YOUBIS[i],dateStr:iso,isJuken:true}); }).join('') +
           '</div>';
       }
-      return '<div class="wg-cell' + todayCls + emptyCls + '" data-date="' + iso + '" data-koma="' + esc(kt) + '" data-classroom="' + esc(cr) + '">' +
+      return '<div class="wg-cell' + todayCls + emptyCls + kdCellCls_(cr, kt, iso, YOUBIS[i], false, jukenStu.length) + '" data-date="' + iso + '" data-koma="' + esc(kt) + '" data-classroom="' + esc(cr) + '">' +
         jishuAddBtnHtml_(cr, kt, iso, true) +
         (function(){
           // 🚨 生徒0人のコマでも先生チップは出す（機能仕様書5-2）
@@ -6354,7 +6397,7 @@ function buildA4Pages_(onlyCr) {
     if (!el) return null;
     var c = el.cloneNode(true);
     // 紙には、○・保存の状況・完了したタスクを載せない（2026-12-24）
-    c.querySelectorAll('.cq-ck, #tk-sync, .cq-done, .cq-uns-l, .cl-old, .cl-oldl').forEach(function(x) { x.remove(); });
+    c.querySelectorAll('.kd-ct, .cq-ck, #tk-sync, .cq-done, .cq-uns-l, .cl-old, .cl-oldl').forEach(function(x) { x.remove(); });
     c.querySelectorAll('.cl-card').forEach(function(x) { if (!x.querySelector('.cl-chip, .mx-cb')) x.remove(); });   // 全員済んだリスト
     c.querySelectorAll('.wg-task-group').forEach(function(x) { if (!x.querySelector('.task-chip-1line')) x.remove(); });
     if (sel === '.lend-bar' && !c.querySelector('.lend-chip')) return null;
@@ -9200,6 +9243,7 @@ function saveKoushuPage(pageId) {
           var srcEntries0 = (resC0 && resC0.success) ? (resC0.entries || []) : [];
           if (!srcEntries0.length) { finishSave(); return; }
           var newCal0 = buildCalendarFromPattern_(srcEntries0, start, end);
+          newCal0.forEach(function(e) { e.isOpen = kdOpenOr_(e.classroom, e.date, e.isOpen); });   // 2026-12-24：休校日の表があればそれに合わせる
           // 新規期間なので既存行は0件＝upsertは実質そのままの一括追加になる
           saveKoushuCalendarDiff_(url, newIdS0, newCal0, newCal0, function(resS0) {
             if (!resS0 || !resS0.success) { miniToast('カレンダー保存エラー: ' + (resS0 && resS0.error || '不明') + '（期間自体は保存済み）'); return; }
@@ -9219,7 +9263,7 @@ function saveKoushuPage(pageId) {
       while (dA <= eA) {
         var dsA = isoDate(dA);
         var openA = (dA.getDay() === 0) ? !!sunOpen[dsA] : true;
-        ['北久里浜','久里浜'].forEach(function(cr) { autoCal.push({ classroom: cr, date: dsA, isOpen: openA }); });
+        ['北久里浜','久里浜'].forEach(function(cr) { autoCal.push({ classroom: cr, date: dsA, isOpen: type === 'test' || (dA.getDay() === 0 && openA) ? openA : kdOpenOr_(cr, dsA, openA) }); });   // 2026-12-24：休校日の表があればそれに合わせる
         dA.setDate(dA.getDate() + 1);
       }
       // 新規期間なので既存行は0件＝upsertは実質そのままの一括追加になる
@@ -9387,7 +9431,7 @@ function renderKoushuCalendarUI_(period) {
     var cells = classrooms.map(function(cr) {
       var key = dateStr + '_' + cr;
       // デフォルト：日曜は閉校、それ以外は開校
-      var isOpen = calMap.hasOwnProperty(key) ? calMap[key] : !isHoliday;
+      var isOpen = calMap.hasOwnProperty(key) ? calMap[key] : kdOpenOr_(cr, dateStr, !isHoliday);
       return '<td style="text-align:center;padding:2px">' +
         '<input type="checkbox" ' + (isOpen ? 'checked' : '') + ' id="cal-' + dateStr + '-' + (cr === '北久里浜' ? 'kita' : 'kuri') + '" />' +
         '</td>';
@@ -12888,7 +12932,7 @@ function closeTaskModal() {
 /* ===== 完了の部品 cq：押して完了・もう一度で戻す・裏で保存【2026-12-24 川上さん】 =====
  * 目的（川上さんの言葉）：「この機能めっちゃいいやん。これ共通部品化したい」
  *                        「完了したのにのに保存が通ってなくて元に戻るみたいなのが嫌」
- *  使っている所：タスク（'task'）・テキスト貸出（'lend'）・チェックリスト（'cl'）・テスト対策タスク（'tt'）。
+ *  使っている所：タスク（'task'）・テキスト貸出（'lend'）・チェックリスト（'cl'）・テスト対策タスク（'tt'）・休校日（'sday'。灰色で残す見た目は使わず、裏で送る所だけ）。
  *  ① 押したらすぐ画面に反映し、送信は裏（silent）。全画面の「保存中」は出さない。
  *  ② 送る前に端末（localStorage）へ1件ずつ積み、届いたら消す。失敗しても捨てずに送り直す。画面を閉じても残る。
  *  ③ 取り直したとき、まだ送っていない分・取り直しより後に届いた分は、手元を優先する（cqMerge_）。
@@ -13150,6 +13194,175 @@ function cqPill_() {
     el.textContent = '保存済み ✓';
     _cqPillTimer = setTimeout(function() { el.style.display = 'none'; }, 1600);
   }
+}
+
+/* ===== 休校日【2026-12-24 川上さん】 =====
+ * 目的（川上さんの言葉）：「それをベースに今日授業あるかないかを設定する」「休講日だから授業の画面見れないってのはナンセンス」
+ *                        「でかでかと休講日だってのが分かりやすければそれでいい」「戻せるようにしてほしい」
+ *  正＝会員管理のスプレッドシート「休校日」。判定は共通の部品 cb_lesson_core.js の isOpen だけを使う（ここに写さない）。
+ *  種類：juku 塾（オンライン・演習回も）／ca CA／toku 受験特訓／eiken 英検対策（土曜 16:20〜。予定表のピンク以外はある）
+ *  🚨 休校日でも生徒の名札は消さない・薄くしない。タスクも今までどおり出す。
+ *  🚨 講習期間の日は「講習開閉校」と同じ値になる。どちらを変えても GAS がもう片方を合わせる。
+ */
+var KD_NAME = { juku: '塾', ca: 'CA', toku: '受験特訓', eiken: '英検対策' };
+var KD_CR = ['北久里浜', '久里浜'];
+var _kdYear = null, _kdEdit = null, _kdWeek = { st: null, m: {} };
+function kdDay_(cr, iso) { return _kdIdx && _kdIdx[cr + '|' + iso]; }
+function kdOpen_(cr, iso, kind) { return CbLesson.isOpen(_kdIdx, cr, iso, kind); }
+function kdOpenOr_(cr, iso, def) { return kdDay_(cr, iso) ? kdOpen_(cr, iso, 'juku') : def; }
+function kdOffText_(k) { return KD_NAME[k] + ' 休校'; }
+// その教室のその曜日に、毎週のコマで来る子がいる種類
+function kdWeekKinds_(cr, youbi) {
+  if (_kdWeek.st !== _students) _kdWeek = { st: _students, m: {} };
+  var key = cr + youbi;
+  if (!_kdWeek.m[key]) {
+    var o = {};
+    (_students || []).forEach(function(s) {
+      if (s.status === '退会' || s.status === '休会') return;
+      (s.komas || []).forEach(function(k) {
+        if (k.youbi === youbi && (k.classroom || getMainClassroom(s)) === cr && komaCourseActive_(s, k)) o[CbLesson.kindOf(CbLesson.komaType(k))] = 1;
+      });
+    });
+    _kdWeek.m[key] = o;
+  }
+  return _kdWeek.m[key];
+}
+// 画面に出す種類。塾はいつも。ほかは、その日にあるか・来る子がいるか・変えたとき
+function kdKinds_(cr, iso) {
+  var e = kdDay_(cr, iso), w = kdWeekKinds_(cr, _youbiFromIso_(iso));
+  return CbLesson.SD_KINDS.filter(function(k) { return k === 'juku' || w[k] || (e && e.c.hasOwnProperty(k)) || (e && k !== 'eiken' && kdOpen_(cr, iso, k)); });
+}
+function kdClosed_(cr, iso) { return !!kdDay_(cr, iso) && kdKinds_(cr, iso).every(function(k) { return !kdOpen_(cr, iso, k); }); }
+function kdCls_(cr, iso) { return kdClosed_(cr, iso) ? ' kd-x' : ''; }
+function kdPillHtml_(cr, iso) { return kdClosed_(cr, iso) ? '<span class="kd-pill">休校</span>' : ''; }
+function kdBannerHtml_(iso) {
+  if (!_kdIdx || KD_CR.every(function(cr) { return kdOpen_(cr, iso, 'juku'); })) return '';
+  if (KD_CR.every(function(cr) { return kdClosed_(cr, iso); })) return '<div class="kd-off-bar">休校日<span>' + testMd_(iso) + '</span></div>';
+  return '<div class="kd-off-bar p">' + KD_CR.map(function(cr) {
+    if (kdClosed_(cr, iso)) return cr + '　休校';
+    var ks = kdKinds_(cr, iso);
+    return ks.every(function(k) { return kdOpen_(cr, iso, k); }) ? '' : cr + '　' + ks.map(function(k) { return kdOpen_(cr, iso, k) ? KD_NAME[k] + ' あり' : kdOffText_(k); }).join('・');
+  }).filter(Boolean).join('<br>') + '</div>';
+}
+// 教室の見出しの下のボタン。変えたあとは「戻す」になる
+function kdCtlHtml_(cr, iso) {
+  if (!kdDay_(cr, iso)) return '';
+  return '<div class="kd-ct">' + kdKinds_(cr, iso).map(function(k) {
+    var o = kdOpen_(cr, iso, k), b = kdDay_(cr, iso).p[k];
+    return '<span class="' + (o ? '' : 'z') + '"><b>' + KD_NAME[k] + '</b>' + (o ? '授業あり' : '休校') +
+      '<button type="button" class="' + (o !== b ? 'bk' : '') + '" onclick="kdSet_(\'' + iso + '\',\'' + cr + '\',\'' + k + '\',' + !o + ')">' +
+      (o !== b ? (b ? '授業ありに戻す' : '休校に戻す') : (o ? '休校にする' : '授業をする')) + '</button></span>';
+  }).join('') + '</div>';
+}
+// そのコマに毎週来る子の種類のうち、休校のもの／全部
+function kdKomaKinds_(cr, kt, youbi, koushu, juken) {
+  var o = {};
+  getStudentsForKoma(cr, youbi, kt).forEach(function(s) {
+    if (koushu && !isNormalKomaInKoushu_(s, kt)) return;
+    var k = _matchedKoma_(s, cr, youbi, kt);
+    if (k) o[CbLesson.kindOf(CbLesson.komaType(k))] = 1;
+  });
+  if (juken) o.toku = 1;
+  return CbLesson.SD_KINDS.filter(function(k) { return o[k]; });
+}
+function kdKomaBadge_(cr, kt, iso, youbi, koushu, juken) {
+  if (!kdDay_(cr, iso)) return '';
+  return kdKomaKinds_(cr, kt, youbi, koushu, juken).filter(function(k) { return !kdOpen_(cr, iso, k); })
+    .map(function(k) { return '<span class="kd-po">' + kdOffText_(k) + '</span>'; }).join('');
+}
+function kdCellCls_(cr, kt, iso, youbi, koushu, juken) {
+  if (!kdDay_(cr, iso)) return '';
+  if (kdClosed_(cr, iso)) return ' kd-cl';
+  var ks = kdKomaKinds_(cr, kt, youbi, koushu, juken);
+  return ks.length && ks.every(function(k) { return !kdOpen_(cr, iso, k); }) ? ' kd-cl' : '';
+}
+function kdPartHtml_(cr, iso) {
+  if (!kdDay_(cr, iso) || kdClosed_(cr, iso)) return '';
+  return kdKinds_(cr, iso).filter(function(k) { return !kdOpen_(cr, iso, k); }).map(function(k) { return '<span class="kd-po">' + kdOffText_(k) + '</span>'; }).join('');
+}
+
+// ---------- 変える・送る ----------
+CQ_TYPES.sday = {
+  list: function() { return []; },
+  setList: function() {},
+  forget: function() {},
+  done: function() { return false; },
+  url: function() { return localStorage.getItem(GAS_STUDENT_URL_KEY) || ''; },
+  params: function(op) { return { action: 'saveSchoolDay', date: op.date, classroom: op.cr, kind: op.k, open: op.v ? '1' : '0' }; },
+  chip: function() { return ''; },
+  after: function() {}
+};
+function kdPut_(cr, iso, k, open) {
+  var e = kdDay_(cr, iso); if (!e) return;
+  if (e.p[k] === open) delete e.c[k]; else e.c[k] = open;
+  if (k === 'juku') (_koushuCalendar || []).forEach(function(x) { if (x.classroom === cr && x.date === iso && !getActiveTestPeriod_()) x.isOpen = open; });
+}
+function kdSet_(iso, cr, k, open) {
+  if (kdOpen_(cr, iso, k) === open) return;
+  kdPut_(cr, iso, k, open);
+  cqQueue_({ type: 'sday', kind: 'done', id: cr + '|' + iso + '|' + k, title: '休校日：' + cr + ' ' + iso, date: iso, cr: cr, k: k, v: open });
+  renderCurrent();
+}
+// サーバーの表を取り込む。まだ送っていない変更と、取り直しより後に届いた変更は手元を優先する
+function kdMerge_(rows, startedAt) {
+  var old = _kdIdx, idx = CbLesson.schoolDayIndex(rows), keep = [];
+  if (!rows.length) { _kdIdx = null; return; }
+  Object.keys(_cqOk).forEach(function(ref) {
+    if (ref.indexOf('sday|') !== 0 || _cqOk[ref].at < startedAt || !old) return;
+    var a = ref.split('|'); if (old[a[1] + '|' + a[2]]) keep.push([a[1], a[2], a[3], CbLesson.isOpen(old, a[1], a[2], a[3])]);
+  });
+  cqOps_().forEach(function(o) { if (o.type === 'sday') keep.push([o.cr, o.date, o.k, o.v]); });
+  _kdIdx = idx;
+  keep.forEach(function(x) { kdPut_(x[0], x[1], x[2], x[3]); });
+}
+
+// ---------- 休校日タブ（スクール年間予定表と同じ見た目） ----------
+function kdRender() {
+  var el = document.getElementById('main-content');
+  if (!_kdIdx) { el.innerHTML = '<div class="koma-empty">休校日を読み込めていません</div>'; return; }
+  var ys = {};
+  Object.keys(_kdIdx).forEach(function(k) { ys[ttNendoOfIso_(k.split('|')[1])] = 1; });
+  ys = Object.keys(ys).sort();
+  if (!_kdYear || ys.indexOf(_kdYear) < 0) _kdYear = ys.indexOf(ttNendo_()) >= 0 ? ttNendo_() : ys[ys.length - 1];
+  var today = isoDate(new Date()), WD = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+  el.innerHTML = (ys.length > 1 ? '<div style="margin-bottom:10px"><select class="tt-sel" onchange="_kdYear=this.value;kdRender()">' + ys.map(function(y) { return '<option value="' + y + '"' + (y === _kdYear ? ' selected' : '') + '>' + y + '年度</option>'; }).join('') + '</select></div>' : '') +
+    '<div class="kd-yy">' + KD_CR.map(function(cr, n) {
+      return '<section class="kd-pg ' + (n ? 'u' : 'k') + '"><h3>● ' + _kdYear + '年度　スクール年間予定表-' + cr + '</h3><div class="kd-yr">' + [4,5,6,7,8,9,10,11,12,1,2,3].map(function(m) {
+        var y = m > 3 ? +_kdYear : +_kdYear + 1, first = (new Date(y, m - 1, 1).getDay() + 6) % 7, last = new Date(y, m, 0).getDate();
+        var h = '<div><h4>' + m + '月</h4><table class="kd-ym"><tr>' + WD.map(function(w, i) { return '<th' + (i === 6 ? ' class="sun"' : '') + '>' + w + '</th>'; }).join('') + '</tr>';
+        for (var r = 0; r < 6; r++) {
+          h += '<tr>';
+          for (var c = 0; c < 7; c++) {
+            var d = r * 7 + c - first + 1;
+            if (d < 1 || d > last) { h += '<td></td>'; continue; }
+            var iso = y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2), e = kdDay_(cr, iso);
+            if (!e) { h += '<td>' + d + '</td>'; continue; }
+            var ju = kdOpen_(cr, iso, 'juku'), ei = kdOpen_(cr, iso, 'eiken');
+            h += '<td class="' + (!ju ? 'kd-P' : kdOpen_(cr, iso, 'toku') ? 'kd-B' : '') + (e.mark ? ' kd-' + e.mark : '') + (iso === today ? ' nw' : '') + '" onclick="kdOpenEdit(\'' + iso + '\',\'' + cr + '\')"><i' + (kdOpen_(cr, iso, 'ca') ? ' class="o"' : '') + '>' + d + '</i>' + (c === 5 && ei !== ju ? '<u>' + (ei ? '英' : '英休') + '</u>' : '') + '</td>';
+          }
+          h += '</tr>';
+        }
+        return h + '</table></div>';
+      }).join('') + '</div><div class="kd-lg"><p><i class="kd-P"></i>休校日（○がある日はコードアドベンチャーの授業あり）</p><p><i class="kd-B"></i>受験特訓講座</p><p><i class="kd-g">緑字</i>学校の長期休み期間</p><p><i class="kd-r">赤字</i>祝日</p><p><i class="o"></i>コードアドベンチャー授業日</p><p><i class="e"></i>土曜の白・青は英検対策あり（16:20〜）</p></div></section>';
+    }).join('') + '</div>';
+  if (_kdEdit && document.getElementById('modal-kd')) kdEditBody_();
+}
+function kdOpenEdit(iso, cr) {
+  _kdEdit = { iso: iso, cr: cr };
+  var ex = document.getElementById('modal-kd'); if (ex) ex.remove();
+  var m = document.createElement('div'); m.id = 'modal-kd'; m.className = 'modal-overlay';
+  m.onclick = function(e) { if (e.target === m) kdCloseEdit(); };
+  m.innerHTML = '<div class="modal" style="width:420px;max-width:92vw"><div class="modal-header"><span>' + cr + '　' + testMd_(iso) + '</span><span class="modal-close" onclick="kdCloseEdit()">&#215;</span></div><div class="modal-body" id="kd-ed"></div></div>';
+  document.body.appendChild(m); kdEditBody_(); openModal('modal-kd');
+}
+function kdCloseEdit() { _kdEdit = null; closeModal('modal-kd'); }
+function kdEditBody_() {
+  var iso = _kdEdit.iso, cr = _kdEdit.cr;
+  document.getElementById('kd-ed').innerHTML = ['juku', 'ca'].concat(_youbiFromIso_(iso) === '土' ? ['toku', 'eiken'] : []).map(function(k) {
+    return '<div class="kd-rw"><b>' + KD_NAME[k] + '</b><div class="kd-seg">' + [true, false].map(function(v) {
+      return '<button type="button" class="' + (kdOpen_(cr, iso, k) === v ? 'on' : '') + '" onclick="kdSet_(\'' + iso + '\',\'' + cr + '\',\'' + k + '\',' + v + ')">' + (v ? '授業あり' : '休校') + '</button>';
+    }).join('') + '</div></div>';
+  }).join('');
 }
 
 /* ===== タスク（完了の部品に載せたもの） =====
@@ -16738,7 +16951,7 @@ function textLendBarHtml_() {
  *   前は毎週のコマの曜日だけで出していた（欠席・振替・自習・講習期間を見ていなかった） */
 function cbLessonData_() {
   return {
-    periods: _koushuPeriods, assigns: _koushuAssignments, jishu: _jishu, absences: _absenceRecords,
+    periods: _koushuPeriods, assigns: _koushuAssignments, jishu: _jishu, absences: _absenceRecords, schoolDays: _kdIdx,
     isMineAssign: null, isMineJishu: null, isMineAbs: null
   };
 }

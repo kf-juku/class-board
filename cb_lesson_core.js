@@ -102,8 +102,43 @@
       : k.satType === 'enshuu' ? '演習回' : '塾';
   }
 
+  /* ===== 休校日（2026-12-24 川上さん） =====
+   * 正＝会員管理のスプレッドシート「休校日」シート（教室×日付で1行）。スクール年間予定表と同じ中身。
+   * 種類：juku＝塾（オンライン・演習回・小学生も）／ca＝コードアドベンチャー／toku＝受験特訓／eiken＝英検対策（土曜）
+   * 🚨 休校で外すのは、毎週のコマと毎週の自習だけ。日付を決めて入れたもの（振替・その日だけの自習・講習やテスト対策の割付・体験）は
+   *    休校日でも残す（人がその日に来ると決めたものだから。川上さん 2026-12-24【質問A】ア）
+   * 🚨 シートに行が無い日は「休校ではない」とみなす（今までどおり曜日で出す） */
+  var SD_KINDS = ['juku', 'ca', 'toku', 'eiken'];
+  function kindOf(type) { return type === 'CA' ? 'ca' : type === '受験特訓' ? 'toku' : type === '英検' ? 'eiken' : 'juku'; }
+  /* 行の一覧 → 引きやすい形 { '教室|日付': {p:{juku:true,…}, c:{ca:false,…}, mark:'r'|'g'|''} }。p＝予定表、c＝あとから変えた分
+   * 行は2つの形を受ける：
+   *   シートの行そのまま … [日付, 教室, 塾, CA, 受験特訓, 英検対策, 印, 塾の変更, CAの変更, 受験特訓の変更, 英検対策の変更, …]（'○'／'休'／''）
+   *   GAS getSchoolDays の行 … [日付, 教室, '1010', 印, '-0--'] */
+  function schoolDayIndex(rows) {
+    var out = {};
+    (rows || []).forEach(function (r) {
+      if (!r || !r[0] || !r[1]) return;
+      var iso = Object.prototype.toString.call(r[0]) === '[object Date]' ? isoOf(r[0]) : String(r[0]).slice(0, 10).replace(/\//g, '-');
+      var raw = r.length > 6, e = { p: {}, c: {}, mark: '' };
+      SD_KINDS.forEach(function (k, i) {
+        var p = raw ? String(r[2 + i]) : String(r[2]).charAt(i), ch = raw ? String(r[7 + i] == null ? '' : r[7 + i]) : String(r[4] || '').charAt(i);
+        e.p[k] = !(p === '休' || p === '0');
+        if (ch === '○' || ch === '1') e.c[k] = true; else if (ch === '休' || ch === '0') e.c[k] = false;
+      });
+      var m = String((raw ? r[6] : r[3]) || ''); e.mark = m === '祝日' ? 'r' : m === '長期休み' ? 'g' : m;
+      out[r[1] + '|' + iso] = e;
+    });
+    return out;
+  }
+  function isOpen(idx, cr, iso, kind) {
+    var e = idx && idx[cr + '|' + iso];
+    if (!e) return true;
+    return e.c.hasOwnProperty(kind) ? e.c[kind] : e.p[kind];
+  }
+
   /* その日にその生徒が来る授業（教室・時刻ごとに1つ）
-   * d = { periods, assigns, jishu, absences, isMineAssign(a), isMineJishu(r), isMineAbs(r) }
+   * d = { periods, assigns, jishu, absences, isMineAssign(a), isMineJishu(r), isMineAbs(r), schoolDays }
+   *   schoolDays＝schoolDayIndex(行の一覧)。渡さなければ休校日を見ない（今までどおり）
    * 戻り値：[{date, time, classroom, type, online}]（時刻順）
    * 見るもの：講習・テスト対策の割付／毎週のコマ（講習の日は中高生の塾コマを外す）／自習（講習の日は出さない）／振替。欠席の日は外す */
   function lessonsOn(s, iso, d) {
@@ -136,6 +171,7 @@
       var cr = k.classroom || mainClassroom(s);
       if (kp && !normalKomaShownInKoushu(s, k.time)) return;
       if (absent(k.time, cr)) return;
+      if (!isOpen(d.schoolDays, cr, iso, kindOf(komaType(k)))) return;   // 休校日
       add(cr, k.time, komaType(k), k.online);
     });
     // 3) 通常期の自習（講習の日は出さない＝旧 jishuHiddenDate_）
@@ -144,7 +180,7 @@
       (d.jishu || []).forEach(function (r) {
         if (!r || !r.classroom || !d.isMineJishu(r)) return;
         var key = r.classroom + '|' + normKomaTime(r.komaTime);
-        if (r.kind === 'weekly') { if (jishuWeeklyHits(r, iso, youbi) && !hit[key]) hit[key] = r; }
+        if (r.kind === 'weekly') { if (jishuWeeklyHits(r, iso, youbi) && isOpen(d.schoolDays, r.classroom, iso, 'juku') && !hit[key]) hit[key] = r; }
         else if (r.kind === 'single') { if (r.date === iso) hit[key] = r; }
       });
       (d.jishu || []).forEach(function (o) {   // off でその日そのコマだけ打ち消す
@@ -203,6 +239,7 @@
     weekDiff: weekDiff, jishuWeeklyHits: jishuWeeklyHits,
     koushuPeriodOn: koushuPeriodOn, testPeriodOn: testPeriodOn,
     mainClassroom: mainClassroom, normalKomaShownInKoushu: normalKomaShownInKoushu,
-    isAbsent: isAbsent, komaType: komaType, lessonsOn: lessonsOn, upcoming: upcoming
+    isAbsent: isAbsent, komaType: komaType, lessonsOn: lessonsOn, upcoming: upcoming,
+    SD_KINDS: SD_KINDS, kindOf: kindOf, schoolDayIndex: schoolDayIndex, isOpen: isOpen
   };
 })(typeof window !== 'undefined' ? window : this);
