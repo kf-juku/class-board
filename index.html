@@ -2830,6 +2830,7 @@ function tkTimeOverlap_(t1, t2) {
 /* その生徒が dateIso の komaTime に「すでに対面で来ている」理由を返す（空配列＝重複なし） */
 /* 休校日で行われない毎週のコマ。来る日から外れるので、重なりにも数えない（2026-12-25） */
 function tkKomaOff_(s, k, iso) { return !kdOpen_(k.classroom || getMainClassroom(s), iso, CbLesson.kindOf(CbLesson.komaType(k))); }
+function kdJishuOff_(je, cr, iso) { return je.row.kind === 'weekly' && !kdOpen_(cr, iso, 'juku'); }   // 休校日の毎週の自習
 function tkFaceConflicts_(s, dateIso, komaTime) {
   if (!s || !dateIso || !komaTime) return [];
   var youbi = YOUBI_MAP[new Date(dateIso + 'T00:00:00').getDay()];
@@ -3051,6 +3052,19 @@ function cbSlotWhys_(name, iso, komaTime, cr, type, gate) {
   var sc = cbSeatCheck_(cr, komaTime, iso, [name]);
   if (sc.over) out.push(cbWhySeat_([{ who: name, when: cbSeatWhen_(iso, komaTime, cr), before: sc.before, after: sc.after }]));
   return out.filter(Boolean);
+}
+/* 欠席したコースの名前（休校日を見る種類）。シートに種類は入っていないので、欠席した日のコマから引く（2026-12-25）。
+ * 振替の日をさらに休んだときは、もとの欠席までさかのぼる。分からなければ ''＝塾の扱い */
+function cbAbsCourse_(r, n) {
+  if (r.absenceCourse) return r.absenceCourse;
+  var me = cbAbsKey_(r), up = (n || 0) < 5 && (_absenceRecords || []).find(function(x) {
+    return x !== r && x.id !== r.id && x.substituteDate === r.absenceDate && x.substituteKomaTime === r.komaTime && cbAbsKey_(x) === me;
+  });
+  if (up) return cbAbsCourse_(up, (n || 0) + 1);
+  var s = cbAbsStu_(r), yb = _youbiFromIso_(r.absenceDate);
+  var l = ((s && s.komas) || []).filter(function(k) { return k.time === r.komaTime; });
+  var k = l.find(function(k) { return k.youbi === yb && (!k.classroom || !r.classroom || k.classroom === r.classroom); }) || l.find(function(k) { return k.youbi === yb; }) || l[0];
+  return k ? CbLesson.komaType(k) : '';
 }
 function cbWho_(name, iso, komaTime, cr) { return (name ? '<b>' + esc(name) + '</b>さん　' : '') + esc(cbSeatWhen_(iso, komaTime, cr)); }
 
@@ -4241,6 +4255,7 @@ function komaDayIndex_(s, iso) {
     var kt = k.time;
     if (k.youbi !== youbi) return;
     if (koushuView && !isNormalKomaInKoushu_(s, kt)) return;
+    if (tkKomaOff_(s, k, iso)) return;   // 休校日の毎週のコマは数えない（2026-12-25）
     if (_tkAbsent_(s, iso, kt, cr)) return;
     var type = k.online ? 'オンライン'
       : (k.id || '').indexOf('ca_') === 0 ? 'CA'
@@ -4264,7 +4279,7 @@ function komaDayIndex_(s, iso) {
       seenJ[cr + '|' + ktN] = 1;
       // コマの時刻は教室のコマ表記にそろえる（同じコマを2つと数えないため）
       var kt = getKomasForClassroom(cr).filter(function (k2) { return normKomaTime_(k2) === ktN; })[0] || r.komaTime;
-      if (!jishuOnKoma_(cr, kt, iso).some(function (je) { return je.student === s; })) return;
+      if (!jishuOnKoma_(cr, kt, iso).some(function (je) { return je.student === s && !kdJishuOff_(je, cr, iso); })) return;
       if (_tkAbsent_(s, iso, kt, cr)) return;
       add(cr, kt, '自習');
     });
@@ -4835,14 +4850,16 @@ function cbNormalRoster_(cr, kt, iso, youbi, countOnly) {
    *  ・オンラインが負けたときは、まとめ行に名前を横線で残す（struck）。ただ消さない
    *  🚨 📄期間印刷(B4) printKoushuPeriod も同じ順番。片方だけ直さない。 */
   var jMap = {};
-  jishuOnKoma_(cr, kt, iso).forEach(function(je) { jMap[cbStuKey_(je.student)] = 1; });
+  jishuOnKoma_(cr, kt, iso).forEach(function(je) { jMap[cbStuKey_(je.student)] = kdJishuOff_(je, cr, iso) ? 'off' : 1; });
   // 1) 元コマで来る子
   ss.forEach(function(s) {
     var _sk = cbStuKey_(s);
     var tb = tkA[_sk];                       // 同じセルのテスト対策・自習の割付（テスト対策期間）
     var jb = jMap[_sk] ? 'jishu' : '';       // 通常期の自習
     used[_sk] = 1;
-    var ktype = _komaTypeOf_(_matchedKoma_(s, cr, youbi, kt));
+    var _mk = _matchedKoma_(s, cr, youbi, kt), ktype = _komaTypeOf_(_mk);
+    // off＝休校日で来ない扱いの子（名札と「計N人」には残す。定員の確認 cbSeatCount_ だけが外す。2026-12-25）
+    var _wOff = !tb && jMap[_sk] !== 1;
     var addB = cbAddBadges_(tb, jb);
     if (ktype === 'online') {
       // 2026-10-02：同じコマに対面の振替で来るなら振替が勝つ（cbFaceSubAt_ の説明）
@@ -4862,7 +4879,7 @@ function cbNormalRoster_(cr, kt, iso, youbi, countOnly) {
       if (win) {
         // 対策・自習が勝つ：教室に来る＝席を使う。オンラインバッジは出さない
         out.push({
-          name: s.name, grade: s.grade || '', cat: win,
+          name: s.name, grade: s.grade || '', cat: win, off: _wOff,
           absent: _tkAbsent_(s, iso, kt, cr),
           html: countOnly ? '' : studentChipHtml(s, { classroom: cr, komaTime: kt, youbi: youbi, dateStr: iso, testBadge: addB, hideOnlineBadge: true }),
           key: attendSortKey_(s, { assignType: win })
@@ -4881,7 +4898,7 @@ function cbNormalRoster_(cr, kt, iso, youbi, countOnly) {
     }
     // 対面の元コマが勝つ。重なった対策・自習はバッジを添えるだけ
     out.push({
-      name: s.name, grade: s.grade || '', cat: ktype,
+      name: s.name, grade: s.grade || '', cat: ktype, off: _wOff && !!_mk && tkKomaOff_(s, _mk, iso) && !cbFaceSubAt_(s, iso, kt, cr),
       absent: _tkAbsent_(s, iso, kt, cr),
       html: countOnly ? '' : studentChipHtml(s, { classroom: cr, komaTime: kt, youbi: youbi, dateStr: iso, testBadge: addB }),
       key: attendSortKey_(s, { komaType: ktype })
@@ -4917,7 +4934,7 @@ function cbNormalRoster_(cr, kt, iso, youbi, countOnly) {
     var jwin = (tkA[_jk] === 'taisaku') ? 'taisaku' : 'jishu';
     out.push({
       name: js.name, grade: js.grade || '',
-      cat: jwin,
+      cat: jwin, off: !tkA[_jk] && kdJishuOff_(je, cr, iso),
       absent: _tkAbsent_(js, iso, kt, cr),
       html: countOnly ? '' : studentChipHtml(js, { classroom: cr, komaTime: kt, youbi: youbi, dateStr: iso, testBadge: cbAddBadges_(tkA[_jk], 'jishu') }),
       key: attendSortKey_(js, { assignType: jwin })
@@ -5060,11 +5077,11 @@ function cbKoushuObjs_(cr, kt, iso, youbi) {
 function cbKoushuItems_(objs, cr, kt, iso, youbi) {
   return (objs || []).map(function(o) {
     if (o.trial) return { name: o.s.name, grade: o.s.grade, cat: 'trial', absent: false };   // 体験生（2026-10-30）
-    var cat;
+    var cat, off = false;
     if (o.isSub) cat = o.r ? cbFurikaeCat_(o.r) : ('fu_' + (o.subOrigType || 'juku'));
     else if (o.assignId !== undefined) cat = (o.assignType === 'taisaku') ? 'taisaku' : (o.assignType === 'jishu') ? 'jishu' : 'koushu';
-    else cat = _komaTypeOf_(_matchedKoma_(o.s, cr, youbi, kt));
-    return { name: (o.s && o.s.name) || '', grade: (o.s && o.s.grade) || '', cat: cat,
+    else { var mk = _matchedKoma_(o.s, cr, youbi, kt); cat = _komaTypeOf_(mk); off = !!mk && tkKomaOff_(o.s, mk, iso) && !cbFaceSubAt_(o.s, iso, kt, cr); }
+    return { off: off, name: (o.s && o.s.name) || '', grade: (o.s && o.s.grade) || '', cat: cat,
              absent: _tkAbsent_(o.s || '', iso, kt, cr) };
   });
 }
@@ -5081,11 +5098,12 @@ function cbSeatCount_(cr, kt, iso) {
     items = cbKoushuItems_(cbKoushuObjs_(cr, kt, iso, youbi), cr, kt, iso, youbi);
   } else {
     items = cbNormalRoster_(cr, kt, iso, youbi, true).map(function(o) {
-      return { name: o.name, grade: o.grade, cat: o.cat, absent: o.absent };
+      return { name: o.name, grade: o.grade, cat: o.cat, absent: o.absent, off: o.off };
     });
     // 受験特訓も席を使う（川上さん確定 2026-09-04）。画面の「計N人」と同じ数え方にする
-    items = items.concat(cbJukenItems_(cbJukenOnKoma_(cr, kt, iso, youbi), iso));
+    if (kdOpen_(cr, iso, 'toku')) items = items.concat(cbJukenItems_(cbJukenOnKoma_(cr, kt, iso, youbi), iso));
   }
+  items = items.filter(function(it) { return !it.off; });   // 休校日で来ない子は席を使わない（2026-12-25 川上さん）
   var c = cbCellCount_(items);
   var names = {};
   items.forEach(function(it){ if (it.cat !== 'online' && !it.absent) names[it.name] = 1; });
@@ -8060,7 +8078,8 @@ function submitAbsence(mode, force) {   // force＝確認の窓で「それで�
     // ★新しく「振替先を決められる画面」を作ったら、必ずここと同じゲートを通すこと。
     // 2026-12-25：休校日を足し、抜けていた定員も見る。判定も窓も振替タブと同じもの
     if (!force) {
-      var _aw = cbSlotWhys_(d.studentName, subDate, subKoma, subCr, d.courseName, subGate_(d.studentName, subDate, subKoma, subCr, ''));
+      var _ac = (!d.chainFromId && d.courseName) || cbAbsCourse_({ studentName: d.studentName, studentId: d.sid, absenceDate: d.dateStr, komaTime: d.komaTime, classroom: d.classroom });
+      var _aw = cbSlotWhys_(d.studentName, subDate, subKoma, subCr, _ac, subGate_(d.studentName, subDate, subKoma, subCr, ''));
       if (_aw.length) { cbAsk_({ who: cbWho_(d.studentName, subDate, subKoma, subCr), whys: _aw, ok: 'それでもこの日時で確定する', onOk: function() { submitAbsence('A', true); } }); return; }
     }
 
@@ -8252,7 +8271,7 @@ function saveSubstitute(recordId, uid, force) {   // force＝確認の窓で「�
   // これまで対策を入れるときしか重なりを見ておらず、片側だけの防止になっていた。強行は残す。
   // 川上さん確定(2026-08-26)：定員（CB_SEAT_LIMIT人）に達するときも確認。2026-12-24：休校日も。理由が重なっても窓は1枚
   if (!force) {
-    var _sw = cbSlotWhys_(rec.studentName, subDate, subKoma, subCr, rec.absenceCourse, subGate_(rec.studentName, subDate, subKoma, subCr, recordId));
+    var _sw = cbSlotWhys_(rec.studentName, subDate, subKoma, subCr, cbAbsCourse_(rec), subGate_(rec.studentName, subDate, subKoma, subCr, recordId));
     if (_sw.length) { cbAsk_({ who: cbWho_(rec.studentName, subDate, subKoma, subCr), whys: _sw, ok: 'それでもこの日時で確定する', onOk: function() { saveSubstitute(recordId, uid, true); } }); return; }
   }
 
@@ -8825,7 +8844,10 @@ function koushuCalDiff_(entries) {
 // diffEntries＝送る差分、fullEntries＝GAS未反映時に従来actionへ落とすときの全件。
 // フォールバックに差分だけを渡すと「差分だけで全置換」になり全日程が消えるので、
 // 必ず全件を別引数で持たせる。
-function saveKoushuCalendarDiff_(url, periodId, diffEntries, fullEntries, cb) {
+function saveKoushuCalendarDiff_(url, periodId, diffEntries, fullEntries, cb0) {
+  // 2026-12-25：休校日の表とちがう値を人が選んだ日に印（set）を付ける。GAS は、新しい行ではこの印がある日だけ休校日にも写す
+  diffEntries = diffEntries.map(function(e) { return kdDay_(e.classroom, e.date) && kdOpen_(e.classroom, e.date, 'juku') !== !!e.isOpen ? Object.assign({ set: 1 }, e) : e; });
+  var cb = function(res) { cb0(res); if (res && res.success) kdReload_(url); };   // 休校日の表も GAS が変えるので取り直す
   callGas(url, { action: 'upsertKoushuCalendar', periodId: periodId, entries: diffEntries }, function(res) {
     var msg = res && res.error ? String(res.error) : '';
     if (res && !res.success &&
@@ -13112,6 +13134,16 @@ function kdMerge_(rows, startedAt) {
   cqOps_().forEach(function(o) { if (o.type === 'sday') keep.push([o.cr, o.date, o.k, o.v]); });
   _kdIdx = idx;
   keep.forEach(function(x) { kdPut_(x[0], x[1], x[2], x[3]); });
+}
+
+// 講習の設定で開校・閉校を変えたあと、休校日の表だけ取り直す（2026-12-25。前は読み込み直すまで古い表示のままだった）
+function kdReload_(url) {
+  var at = Date.now();
+  callGas(url, { action: 'getSchoolDays' }, function(r) {
+    if (!r || !r.success || !Array.isArray(r.days)) return;
+    kdMerge_(r.days, at);
+    if (_currentTab === 'holiday') kdRender(); else cqRender_();
+  }, 'GET', true, 3);
 }
 
 // ---------- 休校日タブ（スクール年間予定表と同じ見た目） ----------
