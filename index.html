@@ -1755,8 +1755,9 @@ tr.cq-done .mx-cb.on { background: #94a3b8; border-color: #94a3b8; }
 .tt-chips { display: flex; flex-wrap: wrap; gap: 3px 5px; flex: 1; min-width: 0; }
 .tt-chip { position: relative; display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--border); border-radius: 5px; padding: 0 6px 0 2px; font-size: 12px; background: #fff; white-space: nowrap; }
 .tt-chip .tt-nm { margin-left: 3px; cursor: pointer; }
-.tt-chip.dn { background: var(--surface); }
-.tt-chip.dn .tt-nm { color: #94a3b8; }
+.tt-chip.cq-done { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
+.tt-chip.cq-uns { border-color: #f87171; }
+.tt-chip .cq-uns-l { margin-left: 3px; }
 .tt-ck { font-size: 10px; font-weight: 700; border-radius: 3px; padding: 0 4px; margin-left: 4px; }
 .tt-ck.now { background: var(--text); color: #fff; }
 .tt-ck.over { border: 1px solid #b91c1c; color: #b91c1c; }
@@ -1768,6 +1769,7 @@ tr.cq-done .mx-cb.on { background: #94a3b8; border-color: #94a3b8; }
 .tt-cbx { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border: 1.5px solid #94a3b8; border-radius: 4px; background: #fff; cursor: pointer; vertical-align: middle; box-sizing: border-box; }
 .tt-cbx:hover { border-color: var(--text); }
 .tt-cbx.on { background: var(--text); border-color: var(--text); }
+.tt-chip.cq-done .tt-cbx.on { background: #94a3b8; border-color: #94a3b8; }
 .tt-cbx.on::after { content: ''; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px,-1px); }
 /* タスク一覧（その場で直す） */
 .tt-list { display: grid; grid-template-columns: auto auto auto auto auto auto; justify-content: start; column-gap: 12px; row-gap: 2px; font-size: 12.5px; align-items: center; }
@@ -3190,7 +3192,7 @@ function loadAll() {
       { action: 'getCustomBadges',   apply: function(r){ if (r && r.success && r.badges) { _customBadges = r.badges; rebuildCustomBadgeIndex_(); } } },
       // 定期テスト対策カード（2026-08-17 カード自由記述方式）。重要度は中なので retries は付けない。
       // テスト対策タスク（2026-11-18）
-      { action: 'getTestTasks',      apply: function(r){ if (r && r.success && r.tasks) { _testTasks = r.tasks; _ttLoaded = true; _ttFailed = false; _ttLastFetch = Date.now(); _ttOkAt = ttHM_(); } else { _ttFailed = true; _ttFetchErr = true; } } },
+      { action: 'getTestTasks',      apply: function(r, startedAt){ if (r && r.success && r.tasks) { ttMergeAll_(r.tasks, startedAt); _ttLastFetch = Date.now(); } else { _ttFailed = true; _ttFetchErr = true; } } },
       // スタッフ勤務割（2026-09-02）。フェーズ1（まとめ取得）には足さない＝起動が約2秒延びるため。
       { action: 'getStaffShifts',    skipIf: function(){ return _cbLoaded.staff; },
         apply: function(r){ _cbLoaded.staff = true; if (r && r.success && r.staffs && r.shifts) { _staffs = r.staffs; _staffShifts = r.shifts; } else { _cbFail.staff = true; } } }
@@ -3204,11 +3206,12 @@ function loadAll() {
     //  GAS側の getClassBoardSchool_ は残っているが、ここから呼んでいないので実行されない。
     //  ★従来の9本（並列）に戻した。これが現在の正。
     function legacyPhase2() {
+      var startedAt = Date.now();
       jobs.forEach(function(job) {
         // まとめ取得（フェーズ1）で既に届いているものは投げ直さない（2026-09-04）
         if (job.skipIf) { try { if (job.skipIf()) return; } catch (e) {} }
         p2++;
-        callGas(studentUrl, { action: job.action }, function(res) { try { job.apply(res); } catch(e){} d2(); }, 'GET', true);
+        callGas(studentUrl, { action: job.action }, function(res) { try { job.apply(res, startedAt); } catch(e){} d2(); }, 'GET', true);
       });
     }
     legacyPhase2();
@@ -3479,7 +3482,6 @@ function reloadAll() {
 // =====================================================
 function switchTab(tab) {
   cqFlush_(); cqForget_();   // タスク：未送信を送る・保存ずみの完了は画面から外す（2026-12-24）
-  if (typeof ttFlush_ === 'function') ttFlush_();   // テスト対策タスクも（2026-11-18）
   // 🚨 本日タブは開くたび必ず今日に戻す（川上さん確定 2026-09-18）。
   //    先の日を見たままタブを行き来して、気づかず今日以外の日に登録するのを防ぐ。
   if (tab === 'today') _todayViewIso = null;
@@ -7536,7 +7538,7 @@ function deleteTest(taskId) {
 // 作りは ジョブス用\仕様書\ClassBoard_定期テスト対策タブ_過去版.md、動いていた版は backup\20261118_テスト対策タスクを入れる前\ClassBoard.html。
 // データ（シート「定期テスト対策カード」「定期テスト日程」「定期テスト対策」）は残してある。
 // =====================================================
-function renderExam() { _ttKeep = {}; ttSyncIfStale_(); ttRender(); }
+function renderExam() { ttSyncIfStale_(); ttRender(); }
 
 // 学校タブで使う（もとは定期テスト対策のインライン編集の節にあった。2026-11-18 そこを消したのでここへ）
 var _currentSchoolDetail = ''; // 現在開いている学校詳細パネルの学校名
@@ -12886,7 +12888,7 @@ function closeTaskModal() {
 /* ===== 完了の部品 cq：押して完了・もう一度で戻す・裏で保存【2026-12-24 川上さん】 =====
  * 目的（川上さんの言葉）：「この機能めっちゃいいやん。これ共通部品化したい」
  *                        「完了したのにのに保存が通ってなくて元に戻るみたいなのが嫌」
- *  使っている所：タスク（'task'）・テキスト貸出（'lend'）・チェックリスト（'cl'）。
+ *  使っている所：タスク（'task'）・テキスト貸出（'lend'）・チェックリスト（'cl'）・テスト対策タスク（'tt'）。
  *  ① 押したらすぐ画面に反映し、送信は裏（silent）。全画面の「保存中」は出さない。
  *  ② 送る前に端末（localStorage）へ1件ずつ積み、届いたら消す。失敗しても捨てずに送り直す。画面を閉じても残る。
  *  ③ 取り直したとき、まだ送っていない分・取り直しより後に届いた分は、手元を優先する（cqMerge_）。
@@ -12899,6 +12901,7 @@ function closeTaskModal() {
  *               isOk(r) 成功の見分け方（無ければ r.success）   batch(op, o) 同じ1回で送ってよいか（params の2つ目に渡る）
  *               forget() タブを開き直したときの片づけ（無ければ完了ずみを手元から外す）
  *               hold(id) いまは送らない   accept(srv, loc) サーバーの値を採るときの直し   painted() 描き直したあと
+ *               stat() 保存の状況が変わったとき（その場所にも状況を書いているもの）
  *  op＝{type, kind, id, title, item, …}。kind は 'done'（完了・取り消し。v=true/false）／'edit'／'add'／'del'
  */
 var CQ_TYPES = {};
@@ -13113,6 +13116,7 @@ function cqRender_() {
 }
 function cqStat_() {
   var el = document.getElementById('tk-sync'); if (el) el.innerHTML = tkSyncHtml_();
+  Object.keys(CQ_TYPES).forEach(function(k) { if (CQ_TYPES[k].stat) CQ_TYPES[k].stat(); });
   cqPill_();
 }
 window.addEventListener('online', function() { cqFlush_(); });
@@ -17134,6 +17138,7 @@ function ttDefaultTerm_() {
   return '学年末';
 }
 var _testTasks = [];
+var _ttEditAt = 0;   // 保存の返事が最後に届いた時刻
 var _ttLoaded = false, _ttFailed = false, _ttLastFetch = 0, _ttOkAt = '', _ttFetchErr = false;
 var _ttYear = null, _ttTerm = null, _ttPast = 'prev';
 var _ttTodaySet = null;   // { 氏名: 教室 }（本日タブの時間割に出ている子）
@@ -17197,15 +17202,15 @@ function ttFmtMD_(iso) { if (!iso) return ''; var p = String(iso).slice(0, 10).s
 
 // 生徒ごとに、残っているタスク [{t, i}] をまとめる。名簿にいない子は数えるだけ
 // hideDone：その子の分が済んだ札（st=2）も外す＝本日タブ・紙（2026-11-18 14:31 川上さん）。定期テストタブは外さない（灰色で残す）
-// ただし、この画面で押したばかりの札（_ttKeep）は、押し間違いをその場で戻せるように残す。本日タブ・定期テストタブを開き直すと消える
-var _ttKeep = {};
-function ttKeepKey_(t, it) { return t.id + '|' + ttKeyOfItem_(it); }
-function ttStudentsOf_(tasks, hideDone) {
+// ただし、押したばかりの札（cqHeld_）は、押し間違いをその場で戻せるように残す。タブを開き直すと消える。noHeld＝紙（残さない）
+function ttStudentsOf_(tasks, hideDone, noHeld) {
+  var held = function(t, it) { return !noHeld && ttHeld_(t, it); };
   var map = {}, list = [], missing = {};
   tasks.forEach(function(t) {
-    if (ttTaskDone_(t) && !(t.items || []).some(function(it) { return _ttKeep[ttKeepKey_(t, it)]; })) return;
+    var fin = ttTaskDone_(t);
+    if (fin && !(t.items || []).some(function(it) { return held(t, it); })) return;
     (t.items || []).forEach(function(it, i) {
-      if ((+it.st || 0) === 2 && (hideDone || ttTaskDone_(t)) && !_ttKeep[ttKeepKey_(t, it)]) return;
+      if ((+it.st || 0) === 2 && (hideDone || fin) && !held(t, it)) return;
       var s = ttStu_(it);
       if (!s) { missing[String(it.sid || '') + '|' + String(it.name || '')] = 1; return; }
       var k = cbStuKey_(s);
@@ -17223,23 +17228,24 @@ function ttSchoolRank_(rows, g) {
 }
 function ttIsToday_(s) { return !!(_ttTodaySet && _ttTodaySet[s.name]); }
 
+// 札1枚
+function ttChipHtml_(t, it, iso) {
+  var id = ttRefId_(t, it), st = +it.st || 0, cd = t.checkDate ? String(t.checkDate).slice(0, 10) : '', mk = '';
+  if (cd && st !== 2 && iso) {
+    if (cd === iso) mk = '<span class="tt-ck now">' + ttDayWord_(iso) + '確認</span>';
+    else if (cd < iso) mk = '<span class="tt-ck over">確認日' + ttFmtMD_(cd) + 'を過ぎた</span>';
+  }
+  return '<span class="tt-chip' + cqCls_('tt', { id: id, it: it }) + '"' + cqAttr_('tt', id) + '><span class="tt-pop"><b>' + esc(t.title) + '</b>' +
+    (t.memo ? '<span>' + esc(t.memo) + '</span>' : '') + (cd ? '<span>確認する日：' + ttFmtMD_(cd) + '</span>' : '') + '</span>' +
+    '<span class="tt-cbx' + (st >= 1 ? ' on' : '') + '" title="渡す・伝える" onclick="ttBox(this,1)"></span>' +
+    '<span class="tt-cbx' + (st === 2 ? ' on' : '') + '" title="チェック" onclick="ttBox(this,2)"></span>' +
+    '<span class="tt-nm cq-nm" onclick="ttPinPop(this)">' + esc(ttShort_(t)) + '</span>' + mk + cqUnsavedHtml_('tt', id) + '</span>';
+}
 // 1人ぶんのカード
 function ttCardHtml_(r, mode, iso) {
   var s = r.s, td = mode === 'today' && ttIsToday_(s);
   var cls = 'tt-card ' + (s.classroom === '北久里浜' ? 'kita' : 'kuri') + (mode === 'today' ? (td ? ' td' : ' off') : '');
-  var chips = r.tk.map(function(x) {
-    var t = x.t, it = t.items[x.i], st = +it.st || 0, cd = t.checkDate ? String(t.checkDate).slice(0, 10) : '';
-    var mk = '';
-    if (cd && st !== 2 && iso) {
-      if (cd === iso) mk = '<span class="tt-ck now">' + ttDayWord_(iso) + '確認</span>';
-      else if (cd < iso) mk = '<span class="tt-ck over">確認日' + ttFmtMD_(cd) + 'を過ぎた</span>';
-    }
-    return '<span class="tt-chip' + (st === 2 ? ' dn' : '') + '"><span class="tt-pop"><b>' + esc(t.title) + '</b>' +
-      (t.memo ? '<span>' + esc(t.memo) + '</span>' : '') + (cd ? '<span>確認する日：' + ttFmtMD_(cd) + '</span>' : '') + '</span>' +
-      '<span class="tt-cbx' + (st >= 1 ? ' on' : '') + '" title="渡す・伝える" onclick="ttBox(\'' + esc(t.id) + '\',' + x.i + ',1)"></span>' +
-      '<span class="tt-cbx' + (st === 2 ? ' on' : '') + '" title="チェック" onclick="ttBox(\'' + esc(t.id) + '\',' + x.i + ',2)"></span>' +
-      '<span class="tt-nm" onclick="ttPinPop(this)">' + esc(ttShort_(t)) + '</span>' + mk + '</span>';
-  }).join('');
+  var chips = r.tk.map(function(x) { return ttChipHtml_(x.t, x.t.items[x.i], iso); }).join('');
   // 2026-11-18 川上さん：小見出し（学年・学校）はやめ、名前の横に「中1 久里浜」を書く（並びは学年→学校→名前のまま）。今日来る子は太字だけ
   return '<div class="' + cls + '"><div class="tt-who" title="' + esc(s.name + '　' + (s.grade || '') + ' ' + (s.school || '')) + '"><span class="nm">' + esc(s.name) + '</span><span class="sub">' + esc(s.grade || '') + ' ' + esc(ttShortSchool_(s.school)) + '</span></div><div class="tt-chips">' + chips + '</div></div>';
 }
@@ -17291,10 +17297,10 @@ document.addEventListener('click', function(e) {
 
 // ---------- サーバーと同じか（見出しの横） ----------
 function ttSyncHtml_() {
-  var n = ttPendingCount_();
+  var n = cqMine_().filter(function(o) { return o.type === 'tt'; }).length;
   var h;
-  if (_ttErr) h = '<span class="tt-sync err" onclick="ttFlush_()">● 保存できていない変更が ' + n + ' 件（押すと送り直す）</span>';
-  else if (n || _ttSending) h = '<span class="tt-sync busy">● 保存中…（' + (n || 1) + '件）</span>';
+  if (n && cqFailed_('tt')) h = '<span class="tt-sync err" onclick="cqFlush_()">● 保存できていない変更が ' + n + ' 件（自動で送り直します。押すと今すぐ送る）</span>';
+  else if (n) h = '<span class="tt-sync busy">● 保存中…（' + n + '件）</span>';
   else if (_ttFetchErr) h = '<span class="tt-sync err">● サーバーと確かめられていません' + (_ttOkAt ? '（最後に確かめたのは ' + _ttOkAt + '）' : '') + '</span>';
   else h = '<span class="tt-sync ok">● サーバーと同じ（' + (_ttOkAt || '—') + ' 確認）・未送信なし</span>';
   return '<span id="tt-syncline">' + h + '</span><button class="btn-secondary btn-sm tt-reload" onclick="ttReload()">🔄 再読み込み</button>';
@@ -17302,20 +17308,64 @@ function ttSyncHtml_() {
 function ttSyncRefresh_() { var el = document.getElementById('tt-syncline'); if (el) el.outerHTML = ttSyncHtml_().replace(/<button[\s\S]*$/, ''); }
 function ttReload() { _ttLastFetch = 0; ttSyncIfStale_(true); }
 
-// ---------- □を押す ----------
-function ttBox(taskId, i, which) {
-  var t = ttFindTask_(taskId); if (!t || !t.items[i]) return;
-  var it = t.items[i], st = +it.st || 0, ns;
-  if (which === 1) {
-    if (st >= 1) { if (!confirm(it.name + ' の「' + ttShort_(t) + '」の渡す・伝えるを外しますか？' + (st === 2 ? '（チェックも外れます）' : ''))) return; ns = 0; }
-    else ns = 1;
-  } else {
-    if (st === 2) { if (!confirm(it.name + ' の「' + ttShort_(t) + '」のチェックを外しますか？')) return; ns = 1; }
-    else ns = 2;   // チェックを先に押したら「渡す・伝える」も付ける
+/* ---------- □を押す（完了の部品 cq に載せたもの）【2026-12-24 川上さん】 ----------
+ *  1件＝「タスク × 生徒」。id は「タスクid#生徒キー」。v は 0 まだ／1 渡す・伝えた／2 チェック済。
+ *  ・押したばかりは確認なしで戻せる。前から付いているものを外すときだけ確認を出す。
+ *  ・押す前の値（base）を付けて送る。サーバーの値が違えば GAS は書かずに食い違いとして返す → 人が選ぶ。
+ *  ・tried＝この端末がもう送ってみた値。返事だけが届かなかったとき、自分が書いた値を「ほかの端末の変更」と取り違えないため。
+ */
+function ttKeyOfItem_(it) { var sid = String(it.sid || '').trim(); return sid ? 'id:' + sid : 'nm:' + String(it.name || ''); }
+function ttRefId_(t, it) { return t.id + '#' + ttKeyOfItem_(it); }
+function ttHeld_(t, it) { return cqHeld_('tt', ttRefId_(t, it)); }
+CQ_TYPES.tt = {
+  list: function() {
+    var a = [];
+    (_testTasks || []).forEach(function(t) { (t.items || []).forEach(function(it) { a.push({ id: ttRefId_(t, it), t: t, it: it }); }); });
+    return a;
+  },
+  setList: function() {},   // 取り込みは ttMergeAll_・ttMergeServerTask_ がする
+  forget: function() {},
+  done: function(x) { return +x.it.st === 2; },
+  url: function() { return localStorage.getItem(GAS_STUDENT_URL_KEY) || ''; },
+  goneOk: function() { return true; },
+  batch: function(op, o) { return o.taskId === op.taskId; },
+  params: function(op, group) {
+    group.forEach(function(o) { o.tried = (o.tried || []).concat(o.v); cqPut_(o); });
+    return { action: 'updateTestTaskItems', taskId: op.taskId, changes: JSON.stringify(group.map(function(o) { return { sid: o.sid, name: o.name, st: o.v, base: o.base }; })) };
+  },
+  chip: function(x) { return ttChipHtml_(x.t, x.it, _currentTab === 'exam' ? isoDate(new Date()) : cbViewIso_()); },
+  stat: function() { ttSyncRefresh_(); },
+  after: function(op, r, gone) {
+    if (gone) {
+      if (!ttFindTask_(op.taskId)) return;
+      _testTasks = _testTasks.filter(function(t) { return t.id !== op.taskId; });
+      miniToastLong_('「' + op.taskTitle + '」は、ほかの端末で削除されていました');
+      ttRerender_(); return;
+    }
+    _ttOkAt = ttHM_(); _ttFetchErr = false;
+    if ((r.skipped || []).indexOf(op.name || op.sid) !== -1) miniToastLong_('「' + op.title + '」は、ほかの端末で対象者から外されていました');
+    var changed = ttMergeServerTask_(r.task);
+    var c = (r.conflicts || []).filter(function(x) { return ttKeyOfItem_(x) === op.cKey || x.name === op.name; })[0];
+    var x = cqFind_('tt', op.id);
+    if (c && x && +c.server !== op.v && !cqOpsOf_('tt', op.id).length) {   // もう一度押したあとなら、その送信の返事で決める
+      if (op.tried.indexOf(+c.server) !== -1) { ttPut_(x.t, x.it, +c.server, op.v, op.tried); changed = true; }
+      else ttAddConflict_(r.task, c, op.v);
+    }
+    if (changed && !document.querySelector('.tt-list input:focus')) ttRerender_();   // 一覧で打っている最中は描き直さない
   }
-  ttQueue_(t.id, it, st, ns);
-  it.st = ns;
-  _ttKeep[ttKeepKey_(t, it)] = 1;   // 押したばかりの札は、開き直すまで灰色で残す（押し間違いをその場で戻せる）
+};
+function ttPut_(t, it, before, after, tried0) {
+  var id = ttRefId_(t, it), prev = cqOpsOf_('tt', id).pop(), tried = (prev && prev.tried) || tried0 || [], base = prev ? prev.base : before;
+  it.st = after;
+  cqHold_('tt', id);
+  if (base === after && !tried.length) { cqCancel_('tt', id); cqStat_(); return; }   // 押して戻した＝送らない
+  cqQueue_({ type: 'tt', kind: 'done', id: id, title: t.title + '：' + it.name, taskId: t.id, taskTitle: t.title, sid: it.sid || '', name: it.name || '', cKey: ttKeyOfItem_(it), v: after, base: base, tried: tried });
+}
+function ttBox(el, which) {
+  var x = cqFind_('tt', el.closest('[data-cq]').getAttribute('data-cq').slice(3)); if (!x) return;
+  var t = x.t, it = x.it, st = +it.st || 0, ns = which === 1 ? (st >= 1 ? 0 : 1) : (st === 2 ? 1 : 2);   // チェックを先に押したら「渡す・伝える」も付ける
+  if (ns < st && !cqHeld_('tt', x.id) && !confirm(it.name + ' の「' + ttShort_(t) + '」の' + (which === 1 ? '渡す・伝えるを外しますか？' + (st === 2 ? '（チェックも外れます）' : '') : 'チェックを外しますか？'))) return;
+  ttPut_(t, it, st, ns);
   ttRerender_();
 }
 function ttRerender_() {
@@ -17324,61 +17374,50 @@ function ttRerender_() {
   if (band) band.innerHTML = ttTodayBandInner_();
 }
 
-// 送信のキュー。押す前の値（base）を付けて送り、サーバーの値が違っていたら書かずに食い違いとして返してもらう
-var _ttQ = {}, _ttQTimer = null, _ttSending = false, _ttErr = false;
-function ttKeyOfItem_(it) { var sid = String(it.sid || '').trim(); return sid ? 'id:' + sid : 'nm:' + String(it.name || ''); }
-function ttQueue_(taskId, it, before, after) {
-  if (!_ttQ[taskId]) _ttQ[taskId] = {};
-  var k = ttKeyOfItem_(it), prev = _ttQ[taskId][k];
-  _ttQ[taskId][k] = { sid: it.sid || '', name: it.name || '', st: after, base: prev ? prev.base : before };
-  if (_ttQ[taskId][k].base === after) delete _ttQ[taskId][k];   // 押して戻した＝送らない
-  ttSaveStat_();
-  if (_ttQTimer) clearTimeout(_ttQTimer);
-  _ttQTimer = setTimeout(ttFlush_, 600);
+// サーバーの生徒1人ぶんを取り込む。まだ送っていない分と、取り直しより後に届いた分は手元を優先する
+function ttMergeItem_(srvT, it, locT, startedAt) {
+  var id = ttRefId_(srvT, it), op = cqOpsOf_('tt', id).pop(), ok = _cqOk[cqRef_('tt', id)];
+  if (op) { it.st = op.v; return; }
+  var l = locT && (locT.items || []).filter(function(x) { return ttKeyOfItem_(x) === ttKeyOfItem_(it); })[0];
+  if (!l) return;
+  if (ok && ok.at >= startedAt) { it.st = l.st; return; }
+  if ((+l.st || 0) !== (+it.st || 0)) delete _cqKeep[cqRef_('tt', id)];   // ほかの端末で変わった＝押したばかりではない
 }
-function ttPendingCount_() { var n = 0; Object.keys(_ttQ).forEach(function(k) { n += Object.keys(_ttQ[k]).length; }); return n; }
-function ttSaveStat_() { ttSyncRefresh_(); }
-function ttFlush_() {
-  if (_ttQTimer) { clearTimeout(_ttQTimer); _ttQTimer = null; }
-  if (_ttSending) return;
-  var ids = Object.keys(_ttQ).filter(function(k) { return Object.keys(_ttQ[k]).length; });
-  if (!ids.length) { ttSaveStat_(); return; }
-  var url = localStorage.getItem(GAS_STUDENT_URL_KEY) || '';
-  if (!url) return;
-  var taskId = ids[0], batch = _ttQ[taskId];
-  _ttQ[taskId] = {};
-  var changes = Object.keys(batch).map(function(k) { return batch[k]; });
-  _ttSending = true; ttSaveStat_();
-  callGas(url, { action: 'updateTestTaskItems', taskId: taskId, changes: JSON.stringify(changes) }, function(r) {
-    _ttSending = false;
-    if (r && r.success && r.task) {
-      _ttErr = false; _ttOkAt = ttHM_(); _ttFetchErr = false;
-      ttMergeServerTask_(r.task);
-      ttRerender_();
-      if (r.conflicts && r.conflicts.length) ttShowConflicts_(r.task, r.conflicts, batch);
-      if (ttPendingCount_()) ttFlush_(); else { ttSaveStat_(); if (typeof miniToast === 'function') miniToast('保存しました'); }
-    } else {
-      Object.keys(batch).forEach(function(k) { if (!_ttQ[taskId][k]) _ttQ[taskId][k] = batch[k]; });
-      _ttErr = true; ttSaveStat_();
-    }
-  }, 'POST', true);
+// 送った返事の1タスクを取り込む。画面の中身が変わったら true
+function ttMergeServerTask_(srv, startedAt) {   // startedAt＝□以外の保存（タスク名・対象者など）を送った時刻
+  _ttEditAt = Date.now();
+  var loc = ttFindTask_(srv.id);
+  srv.items.forEach(function(it) { ttMergeItem_(srv, it, loc, startedAt || Infinity); });
+  if (!loc) { _testTasks.push(srv); return true; }
+  _testTasks[_testTasks.indexOf(loc)] = srv;
+  var look = function(t) { return JSON.stringify([t.year, t.term, t.title, t.memo, t.short, t.checkDate, t.sortOrder, t.items.map(function(i) { return [ttKeyOfItem_(i), +i.st || 0]; })]); };
+  return look(loc) !== look(srv);
 }
-// サーバーの1件を取り込む。まだ送っていない生徒の分は手元を守る
-function ttMergeServerTask_(srv) {
-  var pend = _ttQ[srv.id] || {};
-  var local = ttFindTask_(srv.id);
-  if (local) {
-    var keep = {};
-    (local.items || []).forEach(function(it) { var k = ttKeyOfItem_(it); if (pend[k]) keep[k] = it.st; });
-    srv.items.forEach(function(it) { var k = ttKeyOfItem_(it); if (keep.hasOwnProperty(k)) it.st = keep[k]; });
-    for (var i = 0; i < _testTasks.length; i++) if (_testTasks[i].id === srv.id) { _testTasks[i] = srv; break; }
-  } else _testTasks.push(srv);
+// 取り直した全部を取り込む。画面の中身が変わったら true。startedAt＝取りに行った時刻
+function ttMergeAll_(srv, startedAt) {
+  _ttFetchErr = false; _ttOkAt = ttHM_(); _ttFailed = false;
+  if (_ttLoaded && _ttEditAt >= startedAt) { _ttLastFetch = 0; return false; }   // 取りに行ったあとに保存が届いた＝古い応答。次の取り直しで取る
+  srv.forEach(function(t) { (t.items || []).forEach(function(it) { ttMergeItem_(t, it, ttFindTask_(t.id), startedAt); }); });
+  var same = _ttLoaded && JSON.stringify(srv) === JSON.stringify(_testTasks);
+  _testTasks = srv; _ttLoaded = true;
+  return !same;
 }
-window.addEventListener('beforeunload', function(e) { if (ttPendingCount_()) { ttFlush_(); e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- 食い違い（ほかの端末が同じところを先に変えていた） ----------
 // 機械が勝手にどちらかへ倒さない。「この端末を正にする／サーバーを正にする」を人が選ぶ
-var _ttConf = null;
+var _ttConf = null, _ttConfWait = [];
+// □の食い違い。同じタスクのぶんは1つの窓にまとめ、タスクがちがえば1つずつ順に出す
+function ttAddConflict_(task, c, mine) {
+  var w = _ttConfWait.filter(function(x) { return x.task.id === task.id; })[0];
+  if (!w) { w = { task: task, conflicts: [], batch: {} }; _ttConfWait.push(w); }
+  w.conflicts.push(c); w.batch[ttKeyOfItem_(c)] = { st: mine };
+  setTimeout(ttNextConflict_, 0);
+}
+function ttNextConflict_() {
+  if (_ttConf || !_ttConfWait.length) return;
+  var w = _ttConfWait.shift();
+  ttShowConflicts_(w.task, w.conflicts, w.batch);
+}
 function ttStLabel_(st) { return st === 2 ? 'チェック済' : st === 1 ? '渡す・伝えた' : 'まだ'; }
 function ttShowConflicts_(task, conflicts, batch, fieldMode) {
   _ttConf = { task: task, conflicts: conflicts, batch: batch, fieldMode: !!fieldMode };
@@ -17390,15 +17429,16 @@ function ttShowConflicts_(task, conflicts, batch, fieldMode) {
   }).join('');
   var ex = document.getElementById('modal-tt-conf'); if (ex) ex.remove();
   var m = document.createElement('div'); m.id = 'modal-tt-conf'; m.className = 'modal-overlay';
-  m.innerHTML = '<div class="modal" style="width:560px"><div class="modal-header"><span>ほかの端末で先に変わっていました</span><span class="modal-close" onclick="closeModal(\'modal-tt-conf\')">&#215;</span></div>' +
+  m.innerHTML = '<div class="modal" style="width:560px"><div class="modal-header"><span>ほかの端末で先に変わっていました</span><span class="modal-close" onclick="ttConfTakeServer()">&#215;</span></div>' +
     '<div class="modal-body"><p style="font-size:13px;margin-bottom:8px">「' + esc(task.title) + '」の次のところが、この画面を開いたあとに、ほかの端末で変わっていました。どちらを残すか選んでください。選ぶまで、ここは書き込んでいません。</p>' +
     '<table class="tt-conf"><tr><th>' + (fieldMode ? '項目' : '生徒') + '</th><th>この端末</th><th>サーバー（ほかの端末）</th></tr>' + rows + '</table></div>' +
     '<div class="modal-footer"><button class="btn-secondary" onclick="ttConfTakeServer()">サーバーを正にする</button><button class="btn-primary" onclick="ttConfTakeMine()">この端末を正にする</button></div></div>';
   document.body.appendChild(m); openModal('modal-tt-conf');
 }
-function ttConfTakeServer() { closeModal('modal-tt-conf'); _ttConf = null; ttRerender_(); }   // 画面はもうサーバーの値を取り込んである
+function ttConfTakeServer() { closeModal('modal-tt-conf'); _ttConf = null; ttRerender_(); ttNextConflict_(); }   // 画面はもうサーバーの値を取り込んである
 function ttConfTakeMine() {
   var c = _ttConf; closeModal('modal-tt-conf'); _ttConf = null; if (!c) return;
+  setTimeout(ttNextConflict_, 0);
   var url = localStorage.getItem(GAS_STUDENT_URL_KEY) || '';
   if (c.fieldMode) {
     var f = {}; c.conflicts.forEach(function(x) { f[x.field] = x.mine; });
@@ -17411,7 +17451,7 @@ function ttConfTakeMine() {
   var t = ttFindTask_(c.task.id); if (!t) return;
   c.conflicts.forEach(function(x) {
     var mine = c.batch[ttKeyOfItem_(x)]; if (!mine) return;
-    for (var i = 0; i < t.items.length; i++) if (ttKeyOfItem_(t.items[i]) === ttKeyOfItem_(x)) { ttQueue_(t.id, t.items[i], +x.server, mine.st); t.items[i].st = mine.st; }
+    for (var i = 0; i < t.items.length; i++) if (ttKeyOfItem_(t.items[i]) === ttKeyOfItem_(x)) ttPut_(t, t.items[i], +x.server, mine.st);
   });
   ttRerender_();
 }
@@ -17419,19 +17459,15 @@ function ttConfTakeMine() {
 // ---------- 取り直し（定期テストタブを開いたとき・本日タブ・1分ごと） ----------
 function ttSyncIfStale_(force) {
   if (!force && Date.now() - _ttLastFetch < 30000) return;
-  if (ttPendingCount_() || _ttSending) return;
   var url = localStorage.getItem(GAS_STUDENT_URL_KEY) || '';
   if (!url) return;
-  _ttLastFetch = Date.now();
+  var startedAt = _ttLastFetch = Date.now();
   callGas(url, { action: 'getTestTasks' }, function(r) {
     if (r && r.success && r.tasks) {
-      _ttFetchErr = false; _ttOkAt = ttHM_();
-      if (ttPendingCount_() || _ttSending) { ttSyncRefresh_(); return; }
-      if (document.querySelector('.tt-list input:focus')) { ttSyncRefresh_(); return; }   // 打っている最中は描き直さない
+      if (document.querySelector('.tt-list input:focus')) { _ttFetchErr = false; _ttOkAt = ttHM_(); ttSyncRefresh_(); return; }   // 打っている最中は描き直さない
       // 中身が画面と同じなら描き直さない（吹き出し・入力欄をそのままにする。2026-11-18 川上さん「間隔が狭すぎてリセットされるのはうざい」）
-      if (JSON.stringify(r.tasks) === JSON.stringify(_testTasks)) { _ttLoaded = true; _ttFailed = false; ttSyncRefresh_(); return; }
-      _testTasks = r.tasks; _ttLoaded = true; _ttFailed = false;
-      if (_currentTab === 'exam') ttRender(); else ttRerender_();
+      if (!ttMergeAll_(r.tasks, startedAt)) { ttSyncRefresh_(); return; }
+      ttRerender_();
     } else { _ttFetchErr = true; ttSyncRefresh_(); }
   }, 'GET', true);
 }
@@ -17531,9 +17567,10 @@ function ttFieldChange(inp) {
   var fields = {}; fields[f] = v; var base = {}; base[f] = before;
   t[f] = v;
   var ok = document.getElementById('tt-ok-' + t.id); if (ok) ok.textContent = '保存中…';
+  var startedAt = Date.now();
   callGas(url, { action: 'updateTestTaskFields', taskId: t.id, fields: JSON.stringify(fields), base: JSON.stringify(base) }, function(r) {
     if (r && r.success && r.task) {
-      ttMergeServerTask_(r.task); _ttOkAt = ttHM_(); _ttFetchErr = false;
+      ttMergeServerTask_(r.task, startedAt); _ttOkAt = ttHM_(); _ttFetchErr = false;
       if (r.conflicts && r.conflicts.length) {
         ttShowConflicts_(r.task, r.conflicts.map(function(c) { return { field: c.field, server: c.server, mine: fields[c.field] }; }), null, true);
       }
@@ -17684,10 +17721,11 @@ function ttSave() {
   if (!_ttEd.id) _ttEd.id = task.id;   // 自動再送で2行にしない（GASは同じidの行に寄せる）
   var btn = document.getElementById('tt-save');
   btn.disabled = true; btn.textContent = '保存中…';
+  var startedAt = Date.now();
   callGas(url, { action: 'saveTestTask', task: JSON.stringify(task) }, function(r) {
     btn.disabled = false; btn.textContent = '保存';
     if (r && r.success && r.task) {
-      ttMergeServerTask_(r.task); _ttOkAt = ttHM_();
+      ttMergeServerTask_(r.task, startedAt); _ttOkAt = ttHM_();
       closeModal('modal-tt');
       _ttYear = r.task.year; _ttTerm = r.task.term;
       miniToast('保存しました');
@@ -17702,7 +17740,8 @@ function ttDelete() {
   callGas(url, { action: 'deleteTestTask', taskId: t.id }, function(r) {
     if (r && r.success) {
       _testTasks = _testTasks.filter(function(x) { return x.id !== t.id; });
-      delete _ttQ[t.id];
+      _ttEditAt = Date.now();
+      cqMine_().forEach(function(o) { if (o.type === 'tt' && o.taskId === t.id) cqDel_(o.key); }); cqStat_();
       closeModal('modal-tt'); miniToast('削除しました'); ttRender();
     } else alert('削除できませんでした：' + ((r && r.error) || '通信エラー'));
   }, 'POST', true);
@@ -17761,7 +17800,6 @@ function ttCollectToday_() {
   return set;
 }
 function ttAfterTodayRender_() {
-  _ttKeep = {};   // 本日タブを開き直したら、押したばかりで残していた札も消す
   if (!ttTodayKey_()) { _ttTodaySet = null; return; }
   _ttTodaySet = ttCollectToday_();
   var band = document.getElementById('tt-band-wrap');
@@ -17775,9 +17813,7 @@ function ttPrintHtml_(onlyCr) {
   if (!k || !_ttLoaded) return '';
   _ttTodaySet = ttCollectToday_();
   var iso = cbViewIso_();
-  var _kp = _ttKeep; _ttKeep = {};   // 紙には押したばかりの札も載せない（済んだ札は載せない）
-  var S = ttStudentsOf_(ttTasksOf_(k.year, k.term), true);
-  _ttKeep = _kp;
+  var S = ttStudentsOf_(ttTasksOf_(k.year, k.term), true, true);   // 紙には押したばかりの札も載せない
   if (!S.list.length) return '';
   function rowP(r) {
     var s = r.s, td = ttIsToday_(s);
