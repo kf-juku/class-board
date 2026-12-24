@@ -1286,8 +1286,12 @@ td.jxc-past .jxc-js { background:#86efac; color:#14532d; }
 .cl-cr-columns { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
 .cl-chip { position: relative; display: inline-flex; align-items: center; background: #eef2ff; color: #3730a3; border-radius: 20px; padding: 2px 9px; font-size: 11px; cursor: pointer; border: 1.5px solid transparent; transition: background .15s; user-select: none; }
 .cl-chip:hover { background: #e0e7ff; }
-.cl-chip.done { background: #dcfce7; color: #15803d; border-color: #86efac; text-decoration: line-through; opacity: .75; }
-.cl-chip.done:hover { opacity: 1; }
+.cl-chip.cq-done { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+.cl-chip.cq-uns { border: 1px solid #f87171; }
+.mx-cb.cq-uns { border-color: #ef4444; box-shadow: 0 0 0 1px #ef4444; }
+.cl-old { display: block; border: none; background: none; font-size: 11px; color: var(--text-muted); cursor: pointer; padding: 6px 2px 2px; }
+.cl-old:hover { color: var(--text); }
+.cl-oldl { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 4px; }
 .cl-chip-locked { cursor: default; opacity: .8; }
 .cl-chip-locked:hover { background: #eef2ff; }
 .cl-card-future { border-color: #d7dde7; background: #f8fafc; }
@@ -1316,17 +1320,11 @@ td.jxc-past .jxc-js { background:#86efac; color:#14532d; }
 .mx-gray { background: #f3f4f6; }
 .mx-rowprog { font-size: 10px; color: #6b7280; white-space: nowrap; }
 .mx-rowprog.full { color: #059669; font-weight: 700; }
-tr.mx-done-row td { background: #f0fdf4; }
+tr.cq-done td { background: #f1f5f9; color: #94a3b8; }
+tr.cq-done .mx-cb.on { background: #94a3b8; border-color: #94a3b8; }
 .mx-colcnt { display: block; font-weight: 400; color: #6b7280; font-size: 10px; }
 .mx-colcnt.done { color: #059669; font-weight: 700; }
 /* ─── チェックリスト詳細モーダル ─── */
-.cl-detail-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-.cl-detail-row:last-child { border-bottom: none; }
-.cl-detail-name { flex: 1; }
-.cl-detail-meta { font-size: 11px; color: var(--text-muted); }
-.cl-check-btn { padding: 3px 12px; border-radius: 5px; border: 1.5px solid #d1d5db; background: #fff; color: #374151; font-size: 12px; cursor: pointer; white-space: nowrap; }
-.cl-check-btn.done { background: #dcfce7; border-color: #86efac; color: #15803d; font-weight: 700; }
-.cl-check-btn:hover:not(.done) { background: #f0fdf4; border-color: #86efac; }
 /* ─── チェックリスト作成モーダル ─── */
 .cl-filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .cl-filter-chip { padding: 3px 10px; border-radius: 20px; border: 1.5px solid #d1d5db; background: #f9fafb; font-size: 12px; cursor: pointer; user-select: none; }
@@ -2141,21 +2139,6 @@ table.tt-conf th { background: var(--surface); font-size: 11.5px; }
 </div>
 
 <!-- チェックリスト詳細モーダル -->
-<div class="modal-overlay" id="modal-checklist-detail">
-  <div class="modal" style="max-width:480px">
-    <div class="modal-header">
-      <span id="cl-detail-title">チェックリスト</span>
-      <span class="modal-close" onclick="closeModal('modal-checklist-detail')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
-    </div>
-    <div class="modal-body" id="cl-detail-body"></div>
-    <div class="modal-footer">
-      <button class="btn-secondary" style="color:#ef4444;border-color:#ef4444" onclick="deleteChecklist()"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg> 削除</button>
-      <button class="btn-secondary" onclick="duplicateChecklist()"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 複製</button>
-      <button class="btn-secondary" onclick="closeModal('modal-checklist-detail')">閉じる</button>
-    </div>
-  </div>
-</div>
-
 <!-- チェックリスト統合確認モーダル（3択・2026-06-24）-->
 <div class="modal-overlay" id="modal-cl-merge">
   <div class="modal" style="max-width:420px">
@@ -3353,7 +3336,7 @@ function loadAll() {
 
     // チェックリスト
     p1++;
-    loadChecklists(taskUrl, function(cls) { _checklists = cls; d1(); });
+    loadChecklists(taskUrl, function(cls) { if (_checklistsFailed) _checklists = []; else clMerge_(cls, startedAt); d1(); });
     // タスク
     p1++;
     callGas(taskUrl, { action: 'getTasksForClassBoard' }, function(res) {
@@ -3478,7 +3461,7 @@ function cbApplyTaskBootstrap_(res, taskUrl, startedAt) {
   }
   if (res.assignees && res.assignees.length > 0) _taskAssignees = res.assignees;
   _checklistsLoaded = true;
-  if (Array.isArray(res.checklists)) { _checklistsFailed = false; _checklists = res.checklists; }
+  if (Array.isArray(res.checklists)) { _checklistsFailed = false; clMerge_(res.checklists, startedAt); }
   else { _checklistsFailed = true; _checklists = []; }
   // テキスト貸出（2026-10-09）。undefined＝GASが未対応（貼り替え前）→ 単独で取りに行く。null＝取得失敗。
   if (res.textLends === undefined || res.textMaster === undefined) tlLoad_(taskUrl, function() { tlRerender_(); });
@@ -3486,8 +3469,7 @@ function cbApplyTaskBootstrap_(res, taskUrl, startedAt) {
 }
 
 function reloadAll() {
-  cqFlush_();         // 未送信のタスク（2026-12-24）
-  clFlushQueue_();    // 未送信のチェックを先に送り切る（取り直しで消さない 2026-08-20）
+  cqFlush_();         // 未送信の完了を送る。取り直しても、未送信の分は手元を優先する（2026-12-24）
   showLoading(false); // 残存オーバーレイを確実にクリア
   loadAll();
 }
@@ -3497,7 +3479,6 @@ function reloadAll() {
 // =====================================================
 function switchTab(tab) {
   cqFlush_(); cqForget_();   // タスク：未送信を送る・保存ずみの完了は画面から外す（2026-12-24）
-  clFlushQueue_();  // タブを離れる前に未送信のチェックを送る（2026-08-20）
   if (typeof ttFlush_ === 'function') ttFlush_();   // テスト対策タスクも（2026-11-18）
   // 🚨 本日タブは開くたび必ず今日に戻す（川上さん確定 2026-09-18）。
   //    先の日を見たままタブを行き来して、気づかず今日以外の日に登録するのを防ぐ。
@@ -6371,9 +6352,11 @@ function buildA4Pages_(onlyCr) {
     if (!el) return null;
     var c = el.cloneNode(true);
     // 紙には、○・保存の状況・完了したタスクを載せない（2026-12-24）
-    c.querySelectorAll('.cq-ck, #tk-sync, .cq-done, .cq-uns-l').forEach(function(x) { x.remove(); });
+    c.querySelectorAll('.cq-ck, #tk-sync, .cq-done, .cq-uns-l, .cl-old, .cl-oldl').forEach(function(x) { x.remove(); });
+    c.querySelectorAll('.cl-card').forEach(function(x) { if (!x.querySelector('.cl-chip, .mx-cb')) x.remove(); });   // 全員済んだリスト
     c.querySelectorAll('.wg-task-group').forEach(function(x) { if (!x.querySelector('.task-chip-1line')) x.remove(); });
     if (sel === '.lend-bar' && !c.querySelector('.lend-chip')) return null;
+    if (sel === '.cl-zone' && !c.querySelector('.cl-card')) return null;
     return c;
   }
   function newPage(title) {
@@ -12903,7 +12886,7 @@ function closeTaskModal() {
 /* ===== 完了の部品 cq：押して完了・もう一度で戻す・裏で保存【2026-12-24 川上さん】 =====
  * 目的（川上さんの言葉）：「この機能めっちゃいいやん。これ共通部品化したい」
  *                        「完了したのにのに保存が通ってなくて元に戻るみたいなのが嫌」
- *  使っている所：タスク（'task'）・テキスト貸出（'lend'）。
+ *  使っている所：タスク（'task'）・テキスト貸出（'lend'）・チェックリスト（'cl'）。
  *  ① 押したらすぐ画面に反映し、送信は裏（silent）。全画面の「保存中」は出さない。
  *  ② 送る前に端末（localStorage）へ1件ずつ積み、届いたら消す。失敗しても捨てずに送り直す。画面を閉じても残る。
  *  ③ 取り直したとき、まだ送っていない分・取り直しより後に届いた分は、手元を優先する（cqMerge_）。
@@ -12913,6 +12896,8 @@ function closeTaskModal() {
  *    list()/setList(a) 手元の一覧   done(t) 完了か   apply(t, ops) 送っていない操作を重ねる
  *    url() 送り先   params(op) 送る中身   after(op, r, gone) 届いたあと   chip(t, el) チップのHTML
  *    あれば使う：goneOk(op) 相手が無くても済みとする   retry(op, err) 送り方を変えてすぐやり直す
+ *               isOk(r) 成功の見分け方（無ければ r.success）   batch(op, o) 同じ1回で送ってよいか（params の2つ目に渡る）
+ *               forget() タブを開き直したときの片づけ（無ければ完了ずみを手元から外す）
  *               hold(id) いまは送らない   accept(srv, loc) サーバーの値を採るときの直し   painted() 描き直したあと
  *  op＝{type, kind, id, title, item, …}。kind は 'done'（完了・取り消し。v=true/false）／'edit'／'add'／'del'
  */
@@ -12990,37 +12975,43 @@ function cqFlush_() {
 }
 
 function cqSendNext_(skip, done) {
-  var op = cqMine_().filter(function(o) {
+  var can = cqMine_().filter(function(o) {
     var T = CQ_TYPES[o.type];
     return !skip[cqRef_(o.type, o.id)] && !(T.hold && T.hold(o.id));
-  })[0];
+  });
+  var op = can[0];
   if (!op) { done(); return; }
-  var T = CQ_TYPES[op.type], ref = cqRef_(op.type, op.id), url = T.url();
-  if (!url) { _cqBad[op.key] = 1; skip[ref] = 1; cqSendNext_(skip, done); return; }
+  var T = CQ_TYPES[op.type], url = T.url();
+  var group = T.batch ? can.filter(function(o) { return o.type === op.type && T.batch(op, o); }) : [op];
+  if (!url) { group.forEach(function(o) { _cqBad[o.key] = 1; skip[cqRef_(o.type, o.id)] = 1; }); cqSendNext_(skip, done); return; }
   var fin = false, wd = null;
   var cb = function(r) {
     if (fin) return; fin = true; clearTimeout(wd);
     var err = r && r.error ? String(r.error) : '';
     if (err && T.retry && T.retry(op, err)) { cqSendNext_(skip, done); return; }
     var gone = /not found/.test(err) && !!(T.goneOk && T.goneOk(op));
-    if ((r && r.success) || gone) {
-      cqDel_(op.key);
-      _cqOk[ref] = { at: Date.now(), kind: op.kind };
+    if ((T.isOk ? T.isOk(r) : r && r.success) || gone) {
+      group.forEach(function(o) { cqDel_(o.key); _cqOk[cqRef_(o.type, o.id)] = { at: Date.now(), kind: o.kind }; });
       T.syncAt = cqNowHM_();
-      try { T.after(op, r || {}, gone); } catch (e) { console.warn('[完了の部品] 保存後の処理', e); }
-      cqPaint_(op.type, op.id); cqStat_();
+      group.forEach(function(o) {
+        try { T.after(o, r || {}, gone); } catch (e) { console.warn('[完了の部品] 保存後の処理', e); }
+        cqPaint_(o.type, o.id);
+      });
+      cqStat_();
       cqSendNext_(skip, done);
       return;
     }
     console.warn('[完了の部品] 保存できませんでした（あとで送り直します）', op.type, op.kind, op.id, err);
     // 送っているあいだに新しい操作で置きかわっていたら、そちらに印を付ける
-    cqOpsOf_(op.type, op.id).forEach(function(o) { if (o.kind === op.kind) _cqBad[o.key] = 1; });
-    skip[ref] = 1;
+    group.forEach(function(g) {
+      cqOpsOf_(g.type, g.id).forEach(function(o) { if (o.kind === g.kind) _cqBad[o.key] = 1; });
+      skip[cqRef_(g.type, g.id)] = 1;
+    });
     if (r) cqSendNext_(skip, done);   // サーバーは答えた＝この1件だけの問題。残りは送る
     else done();                      // 通信そのものが切れている。少し待ってからやり直す
   };
   wd = setTimeout(function() { cb(null); }, 90000);
-  callGas(url, T.params(op), cb, 'POST', true);
+  callGas(url, T.params(op, group), cb, 'POST', true);
 }
 
 // 前に開いた画面が送り残した分を引きつぐ。編集だけは、古い内容で上書きしないように人に聞く
@@ -13081,12 +13072,14 @@ function cqMerge_(type, srvList, startedAt) {
 }
 
 // ---------- 画面 ----------
-function cqShow_(type, t) { return !CQ_TYPES[type].done(t) || !!_cqKeep[cqRef_(type, t.id)] || cqOpsOf_(type, t.id).length > 0; }
+function cqHeld_(type, id) { return !!_cqKeep[cqRef_(type, id)] || cqOpsOf_(type, id).length > 0; }   // 押したばかり・まだ送っていない
+function cqShow_(type, t) { return !CQ_TYPES[type].done(t) || cqHeld_(type, t.id); }
 function cqHold_(type, id) { _cqKeep[cqRef_(type, id)] = 1; }
 function cqForget_() {   // タブを開き直したら、保存ずみの完了を画面から外す
   _cqKeep = {};
   Object.keys(CQ_TYPES).forEach(function(type) {
     var T = CQ_TYPES[type];
+    if (T.forget) { T.forget(); return; }
     T.setList(T.list().filter(function(t) { return !T.done(t) || cqOpsOf_(type, t.id).length > 0; }));
   });
 }
@@ -13104,7 +13097,7 @@ function cqPaintEl_(el) {
 }
 function cqPaint_(type, id) {
   Array.prototype.forEach.call(document.querySelectorAll('#main-content [data-cq]'), function(el) { if (el.getAttribute('data-cq') === cqRef_(type, id)) cqPaintEl_(el); });
-  if (CQ_TYPES[type].painted) CQ_TYPES[type].painted();
+  if (CQ_TYPES[type].painted) CQ_TYPES[type].painted(id);
 }
 function cqPaintAll_() {
   Array.prototype.forEach.call(document.querySelectorAll('#main-content [data-cq]'), function(el) {
@@ -13120,9 +13113,40 @@ function cqRender_() {
 }
 function cqStat_() {
   var el = document.getElementById('tk-sync'); if (el) el.innerHTML = tkSyncHtml_();
-  clUpdateSaveStat_();   // 右下の表示はチェックリストと同じ1つを使う
+  cqPill_();
 }
 window.addEventListener('online', function() { cqFlush_(); });
+// 未送信を残したまま画面を離れさせない
+window.addEventListener('beforeunload', function(ev) {
+  if (cqMine_().length) { cqFlush_(); ev.preventDefault(); ev.returnValue = ''; return ''; }
+});
+document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden') cqFlush_(); });
+
+// 右下の保存状況（押した操作を邪魔しない小さい表示）。部品に載せたもの全部の合計
+var _cqPillTimer = null;
+function cqPill_() {
+  var el = document.getElementById('cl-savestat'), n = cqMine_().length;
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'cl-savestat';
+    el.style.cssText = 'position:fixed;right:14px;bottom:66px;z-index:9998;display:none;align-items:center;gap:8px;'
+      + 'padding:7px 13px;border-radius:999px;font-size:12px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.15);border:1px solid';
+    document.body.appendChild(el);
+  }
+  var look = function(bg, fg, bd) { el.style.background = bg; el.style.color = fg; el.style.borderColor = bd; el.style.display = 'inline-flex'; };
+  if (_cqPillTimer) { clearTimeout(_cqPillTimer); _cqPillTimer = null; }
+  if (n && cqFailed_()) {
+    look('#fee2e2', '#b91c1c', '#fecaca');
+    el.innerHTML = '⚠ 未保存 ' + n + '件（自動で送り直します）<button onclick="cqFlush_()" style="border:1px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer">再送</button>';
+  } else if (n) {
+    look('#eef2ff', '#3730a3', '#c7d2fe');
+    el.textContent = '保存中… ' + n + '件';
+  } else if (el.style.display !== 'none') {
+    look('#dcfce7', '#15803d', '#bbf7d0');
+    el.textContent = '保存済み ✓';
+    _cqPillTimer = setTimeout(function() { el.style.display = 'none'; }, 1600);
+  }
+}
 
 /* ===== タスク（完了の部品に載せたもの） =====
  *  完了は completeTask（状態とメモだけを書く）。GASが古いときは今までの saveTask に落ちる。
@@ -13441,7 +13465,6 @@ document.addEventListener('DOMContentLoaded', function() {
 // =====================================================
 // チェックリスト機能
 // =====================================================
-var _currentClId = null; // 詳細モーダルで開いているチェックリストID
 
 // ── 初期化：起動時にGASからチェックリスト取得 ──
 function loadChecklists(taskUrl, callback) {
@@ -13485,14 +13508,14 @@ function checklistBarHtml() {
   }
   var todayIso = cbViewIso_();   // 2026-09-18：本日タブの表示日に合わせる
   var active = _checklists.filter(function(cl) {
-    return cl.status !== 'done' && cl.startDate <= todayIso;
+    return clOnBand_(cl) && cl.startDate <= todayIso;
   });
   // 開始日が今日より先のリスト（2026-08-18）：帯に一切出ないため「作成されていない」と誤解され、
   //  カードが無いので開始日を直すこともできなかった。グレーカードで末尾に出す（チェックは不可）。
   //  条件は active の否定にする＝どちらにも入らない取りこぼしを作らない
   //  （GAS往復後の startDate は 'YYYY-MM-DDTHH:mm:ss.sssZ' 形式で来るため単純な日付比較にしない）。
   var future = _checklists.filter(function(cl) {
-    return cl.status !== 'done' && !(cl.startDate <= todayIso);
+    return clOnBand_(cl) && !(cl.startDate <= todayIso);
   }).sort(clDefaultCmp_);
   if (active.length === 0 && future.length === 0) return '';
 
@@ -13506,11 +13529,12 @@ function checklistBarHtml() {
   var singleActive = mxGroups.filter(function(g) { return g.lists.length === 1; })
     .map(function(g) { return g.lists[0]; });
   active = singleActive; // 以降の従来カード生成は単独リストのみ
+  _clPeers = active;
 
   var ico_chev = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 
-  // 単独カード1枚分のHTML。peers=チップのホバーに並べるリスト群／locked=チェック不可／futureLabel='8/19開始'
-  function clSingleCardHtml_(cl, peers, locked, futureLabel) {
+  // 単独カード1枚分のHTML。locked=チェック不可／futureLabel='8/19開始'
+  function clSingleCardHtml_(cl, locked, futureLabel) {
     var items = cl.items || [];
     var doneCount = items.filter(function(it) { return it.done; }).length;
     var total = items.length;
@@ -13518,26 +13542,8 @@ function checklistBarHtml() {
     var progCls = allDone ? ' all-done' : '';
     var memoHtml = cl.memo ? '<div class="cl-card-memo">' + esc(cl.memo) + '</div>' : '';
 
-    // チップ生成ヘルパー
-    function makeChip(it, originalIdx) {
-      var doneCls = it.done ? ' done' : '';
-      var popupRows = (peers || []).map(function(cl2) {
-        var it2 = (cl2.items || []).find(function(x) { return x.name === it.name; });
-        if (!it2) return '';
-        var rowCls = it2.done ? ' row-done' : '';
-        var ico = it2.done
-          ? '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#15803d\' stroke-width=\'2.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'20 6 9 17 4 12\'/></svg>'
-          : '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#9ca3af\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/></svg>';
-        return '<div class=\"cl-chip-popup-row' + rowCls + '\">' + ico + ' ' + esc(cl2.title) + '</div>';
-      }).join('');
-      var chipAttr = locked
-        ? ' title="開始日前のためチェックできません"'
-        : ' onclick="event.stopPropagation();clChipClick(\'' + cl.id + '\',' + originalIdx + ',this)"';
-      return '<span class="cl-chip' + doneCls + (locked ? ' cl-chip-locked' : '') + '"' + chipAttr + '>' +
-        esc(it.name) +
-        '<span class="cl-chip-popup"><div class="cl-chip-popup-name">' + esc(it.name) + '</div>' + popupRows + '</span>' +
-        '</span>';
-    }
+    function makeChip(it) { return clChipHtml_(cl, it, locked); }
+    function isOld(obj) { return !locked && obj.it.done && !clHeld_(cl.id, obj.it); }   // 前から済み＝「済み N人」にたたむ
 
     // 並び順: 教室別 → 学年順 → 未完了優先
     var GRADE_ORDER = ['小1','小2','小3','小4','小5','小6','中1','中2','中3','高1','高2','高3'];
@@ -13559,9 +13565,10 @@ function checklistBarHtml() {
     });
 
     // 教室ごとにグループ化してHTML生成
+    var olds = itemsWithIdx.filter(isOld);
     var crGroups = {};
     var crList = [];
-    itemsWithIdx.forEach(function(obj) {
+    itemsWithIdx.filter(function(o) { return !isOld(o); }).forEach(function(obj) {
       // _studentsからs.classroomを引く（古いデータの互換）
       var stu = (_students || []).find(function(s) { return (s.uid || s.name) === (obj.it.uid || obj.it.name) || s.name === obj.it.name; });
       var cr = (stu && stu.classroom) || (obj.it.classroom || '').split(/[・,]/)[0].trim() || '（未設定）';
@@ -13579,36 +13586,39 @@ function checklistBarHtml() {
           '<div style="font-size:11px;color:#9ca3af;padding:2px 0">—</div>' +
           '</div>';
       }
-      var chipsHtml = group.map(function(obj) { return makeChip(obj.it, obj.idx); }).join('');
+      var chipsHtml = group.map(function(obj) { return makeChip(obj.it); }).join('');
       return '<div class="cl-cr-group' + crCls + '">' +
         '<div class="cl-cr-group-label">' + esc(cr) + '</div>' +
         '<div class="cl-chips">' + chipsHtml + '</div>' +
         '</div>';
     }).join('') + '</div>';
 
+    var isOpen = !!_clOpenState[cl.id];
     var bodyId = 'cl-body-' + cl.id;
     var cardId = 'cl-card-' + cl.id;
     var ico_pencil = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>';
     var ico_x = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
     return '<div class="cl-card' + (futureLabel ? ' cl-card-future' : '') + '" id="' + cardId + '" data-cl-id="' + cl.id + '">' +
-      '<div class="cl-card-header collapsed" onclick="clToggleCard(\'' + cl.id + '\',this)">' +
+      '<div class="cl-card-header' + (isOpen ? '' : ' collapsed') + '" onclick="clToggleCard(\'' + cl.id + '\',this)">' +
       '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' +
       '<span class="cl-card-title">' + esc(cl.title) + '</span>' +
       (futureLabel ? '<span class="cl-future-badge">' + esc(futureLabel) + '</span>' : '') +
       '<span class="cl-card-progress' + progCls + '">' + doneCount + '/' + total + '</span>' +
-      '<span class="cl-chevron">' + ico_chev + '</span>' +
+      '<span class="cl-chevron' + (isOpen ? ' open' : '') + '">' + ico_chev + '</span>' +
       '<button onclick="event.stopPropagation();openEditChecklistModal(&quot;' + cl.id + '&quot;)" title="編集" style="flex-shrink:0;background:none;border:none;color:#9ca3af;cursor:pointer;padding:0 2px;display:flex;align-items:center;border-radius:3px;transition:color .15s">' + ico_pencil + '</button>' +
       '<button onclick="event.stopPropagation();clDeleteCard(\'' + cl.id + '\')" title="削除" style="margin-left:2px;flex-shrink:0;background:none;border:none;color:#9ca3af;cursor:pointer;padding:0 2px;display:flex;align-items:center;border-radius:3px;transition:color .15s">' + ico_x + '</button>' +
       '</div>' +
-      '<div class="cl-card-body" id="' + bodyId + '">' +
+      '<div class="cl-card-body' + (isOpen ? ' open' : '') + '" id="' + bodyId + '">' +
       memoHtml +
       '<div class="cl-chips">' + chips + '</div>' +
+      clOldBtnHtml_(cl.id, olds.length) +
+      (_clOldOpen[cl.id] && olds.length ? '<div class="cl-oldl">' + olds.map(function(o) { return makeChip(o.it); }).join('') + '</div>' : '') +
       '</div>' +
       '</div>';
   }
 
-  var cards = active.map(function(cl) { return clSingleCardHtml_(cl, active, false, ''); }).join('');
-  var futureCards = future.map(function(cl) { return clSingleCardHtml_(cl, [cl], true, clFutureLabel_(cl)); }).join('');
+  var cards = active.map(function(cl) { return clSingleCardHtml_(cl, false, ''); }).join('');
+  var futureCards = future.map(function(cl) { return clSingleCardHtml_(cl, true, clFutureLabel_(cl)); }).join('');
   var gridInner = cards + futureCards;
   var out = (matrixCards ? matrixCards : '') + (gridInner ? '<div class="cl-grid">' + gridInner + '</div>' : '');
   return out ? '<div class="cl-zone">' + out + '</div>' : '';
@@ -13673,7 +13683,7 @@ function buildMatrixCard_(g) {
       var total = (cl.items || []).length;
       return '<th style="min-width:76px;max-width:110px" title="' + esc(cl.title) + '">' +
         '<span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:104px;margin:0 auto">' + esc(cl.title) + '</span>' +
-        '<span class="mx-colcnt' + (done === total && total > 0 ? ' done' : '') + '" id="mxcnt-' + cl.id + '">' + done + '/' + total + '</span>' +
+        '<span class="mx-colcnt' + (done === total && total > 0 ? ' done' : '') + '" data-mxcnt="' + cl.id + '">' + done + '/' + total + '</span>' +
         '<span style="white-space:nowrap">' +
         (ordering
           ? '<button class="mx-ordbtn" ' + (li === 0 ? 'disabled ' : '') + 'onclick="event.stopPropagation();mxOrderMove(\'' + gid + '\',\'' + cl.id + '\',-1)" title="左へ">←</button> ' +
@@ -13693,11 +13703,10 @@ function buildMatrixCard_(g) {
       targetCnt++;
       var it = cl.items[idx];
       if (it.done) doneCnt++;
-      return '<td><button class="mx-cb' + (it.done ? ' on' : '') + (ordering ? ' mx-locked' : '') + '" data-cl="' + cl.id + '" data-idx="' + idx + '"' +
-        (ordering ? ' title="並び替え中はチェックできません"' : ' onclick="clMatrixToggle(\'' + cl.id + '\',' + idx + ',this)"') + '>' + (it.done ? '✓' : '') + '</button></td>';
+      return '<td>' + mxCellHtml_(cl, it, ordering) + '</td>';
     }).join('');
     var full = targetCnt > 0 && doneCnt === targetCnt;
-    return '<tr data-mxrow="' + esc(row.key) + '"' + (full ? ' class="mx-done-row"' : '') + '>' +
+    return '<tr data-mxrow="' + esc(row.key) + '"' + (full ? ' class="cq-done"' : '') + '>' +
       '<td class="mx-name"><b>' + esc(row.name) + '</b><small>' + esc(row.grade) + '</small></td>' +
       tds +
       '<td class="mx-rowprog' + (full ? ' full' : '') + '">' + (full ? '完了 ✓' : doneCnt + '/' + targetCnt) + '</td>' +
@@ -13705,7 +13714,14 @@ function buildMatrixCard_(g) {
   }
   var CR_COLS_MX = ['北久里浜', '久里浜'];
   var crBuckets = { '北久里浜': [], '久里浜': [], 'その他': [] };
-  rowList.forEach(function(row) {
+  // 全部済んだ生徒の行は「済み N人」に片づける。押したばかり・並び替え中は残す
+  var oldRows = ordering ? [] : rowList.filter(function(row) {
+    return lists.every(function(cl, li) {
+      var i = cellIdx[li][row.key];
+      return i === undefined || (cl.items[i].done && !clHeld_(cl.id, cl.items[i]));
+    });
+  });
+  rowList.filter(function(row) { return _clOldOpen[gid] || oldRows.indexOf(row) === -1; }).forEach(function(row) {
     (crBuckets[row.cr] || crBuckets['その他']).push(row);
   });
   // 縦並び（2026-06-12：横スクロール回避のため左右配置をやめ、教室色の枠で上下に分ける）
@@ -13715,12 +13731,13 @@ function buildMatrixCard_(g) {
     if (!rows.length) return '';
     return '<div class="cl-cr-group' + crCls + '" style="margin-bottom:8px">' +
       '<div class="cl-cr-group-label">' + esc(cr) + '（' + rows.length + '人）</div>' +
-      '<div style="max-height:300px;overflow-y:auto;background:#fff;border-radius:5px"><table class="mx-table"><thead>' + thead + '</thead><tbody>' + rows.map(rowHtml_).join('') + '</tbody></table></div>' +
+      '<div class="mx-scroll" style="max-height:300px;overflow-y:auto;background:#fff;border-radius:5px"><table class="mx-table"><thead>' + thead + '</thead><tbody>' + rows.map(rowHtml_).join('') + '</tbody></table></div>' +
       '</div>';
   }).join('') +
   (crBuckets['その他'].length
     ? '<div class="cl-cr-group" style="margin-bottom:8px;background:#f3f4f6;border-radius:5px;padding:5px 6px"><div class="cl-cr-group-label" style="background:#e5e7eb;color:#374151">教室未設定（' + crBuckets['その他'].length + '人）</div><div style="max-height:300px;overflow-y:auto;background:#fff;border-radius:5px"><table class="mx-table"><thead>' + thead + '</thead><tbody>' + crBuckets['その他'].map(rowHtml_).join('') + '</tbody></table></div></div>'
     : '') +
+  '<div style="padding:0 6px">' + clOldBtnHtml_(gid, oldRows.length) + '</div>' +
   '</div>';
 
   var titleNames = lists.map(function(cl) { return cl.title; }).join('・');
@@ -14002,61 +14019,14 @@ function mxToggleCard(gid, hdrEl) {
   _mxOpenState[gid] = toOpen;
 }
 
-// マトリクスのセルトグル（clChipClickと同じ保存処理・セル単体更新）
-function clMatrixToggle(clId, idx, btn) {
-  var cl = _checklists.find(function(c) { return c.id === clId; });
-  if (!cl) return;
-  var it = cl.items[idx];
-  if (it.done) {
-    if (!confirm(it.name + ' の完了を取り消しますか？')) return;
-    it.done = false;
-    it.doneAt = '';
-    btn.classList.remove('on');
-    btn.innerHTML = '';
-  } else {
-    it.done = true;
-    it.doneAt = isoDate(new Date());
-    btn.classList.add('on');
-    btn.innerHTML = '✓';
-  }
-  // 列ヘッダ更新
-  var cnt = document.getElementById('mxcnt-' + clId);
-  if (cnt) {
-    var d = cl.items.filter(function(i) { return i.done; }).length;
-    cnt.textContent = d + '/' + cl.items.length;
-    cnt.classList.toggle('done', d === cl.items.length && cl.items.length > 0);
-  }
-  // 行の進捗更新
-  var tr = btn.closest('tr');
-  if (tr) {
-    var cbs = tr.querySelectorAll('.mx-cb');
-    var done2 = tr.querySelectorAll('.mx-cb.on').length;
-    var full = cbs.length > 0 && done2 === cbs.length;
-    tr.classList.toggle('mx-done-row', full);
-    var prog = tr.querySelector('.mx-rowprog');
-    if (prog) {
-      prog.textContent = full ? '完了 ✓' : done2 + '/' + cbs.length;
-      prog.classList.toggle('full', full);
-    }
-  }
-  // 全完了判定とGAS保存（clChipClickと同じ）
-  var allDone = cl.items.every(function(i) { return i.done; });
-  if (allDone) {
-    cl.status = 'done';
-    miniToast('全員完了！「' + cl.title + '」を完了しました ✓');
-    rerenderCurrentTab();
-  }
-  // 保存は裏でまとめて（2026-08-20）。押した瞬間に次を押せる。詳細は clQueueSave_ の説明。
-  clQueueSave_(clId, idx, it);
-}
-
 function clToggleCard(clId, hdrEl) {
   var bodyId = 'cl-body-' + clId;
   var body = document.getElementById(bodyId);
   var isOpen = body.classList.contains('open');
   var toOpen = !isOpen;
 
-  // 自分を開閉
+  // 自分を開閉（帯を描き直しても開いたままにする）
+  _clOpenState[clId] = toOpen;
   body.classList.toggle('open', toOpen);
   hdrEl.classList.toggle('collapsed', !toOpen);
   var chev = hdrEl.querySelector('.cl-chevron');
@@ -14078,6 +14048,7 @@ function clToggleCard(clId, hdrEl) {
   var pairBody = document.getElementById('cl-body-' + pairClId);
   var pairHdr = pairCard.querySelector('.cl-card-header');
   if (!pairBody || !pairHdr) return;
+  _clOpenState[pairClId] = toOpen;
   pairBody.classList.toggle('open', toOpen);
   pairHdr.classList.toggle('collapsed', !toOpen);
   var pairChev = pairHdr.querySelector('.cl-chevron');
@@ -14097,205 +14068,146 @@ function clDeleteCard(clId) {
   }
 }
 
-// =====================================================
-// チェックリストの保存キュー（2026-08-20）
-// 「1つチェックするたびに全画面ローディングが出て固まる」を解消する。
-// 他ツールと揃えた確定ルール：
-//  ① 送るのは変えた項目だけ＝リストid＋idx＋key(uid/氏名)＋done＋doneAt。items配列全体は送らない。
-//  ② 画面は押した瞬間に反映し、送信は裏（callGasの silent=true）で行う＝ローディングを出さない。
-//  ③ 同じリストのぶんは1回のPOST（updateChecklistItems）にまとめる。同じマスの連打は最新だけ残す。
-//  ④ 送信は直列（1本ずつ）＝GAS側の同時書き込み競合を避ける。
-//  ⑤ 未送信は画面右下に出し、離脱・再読込・タブ切替の前に送り切る。送れなければ警告する。
-// GASが updateChecklistItems 未対応（不明なアクション）のときは、自動で従来の
-//  updateChecklistItem（1件ずつ）に落ちる＝GAS貼り付け前でもHTMLだけ先に反映して構わない。
-// =====================================================
-var _clQueue = {};            // clId -> { idxの文字列 -> {idx,key,done,doneAt} }
-var _clSending = false;
-var _clSendingN = 0;
-var _clFailStreak = 0;
-var _clBulkUnsupported = false;
-var _clFlushTimer = null;
-var _clStatHideTimer = null;
-var _CL_DEBOUNCE_MS = 600;
-
-function clPendingCount_() {
-  var n = 0;
-  Object.keys(_clQueue).forEach(function(id) { n += Object.keys(_clQueue[id]).length; });
-  return n;
+/* ===== チェックリスト（完了の部品 cq に載せたもの）【2026-12-24 川上さん】 =====
+ *  1件＝「リスト × 生徒」。id は「リストid#生徒キー（uid か氏名）」。
+ *  ・押したばかりは灰色で残り、もう一度押すと戻る（確認なし）。タブを開き直すと「済み N人」に片づく。
+ *  ・「済み N人」の中から戻すときだけ確認を出す。
+ *  ・まとまった表は、全部済んだ生徒の行だけ片づける。ほかの列がまだの生徒は ✓ のまま残す。
+ *  ・全員済んでも、押したばかりのあいだはリストを残す（最後の1人の押し間違いを戻せる）。
+ *  ・同じリストのぶんは1回の送信にまとめる（updateChecklistItems）。
+ *  🚨 送るのは生徒キーだけ。並び順の番号は送らない（GASは、キーが見つからないと番号の生徒に書いてしまう）。
+ */
+var _clOldOpen = {};    // 「済み N人」を開いているか（リストid または まとまった表のid）
+var _clOpenState = {};  // カードを開いているか
+function clKeyOf_(it) { return String((it && (it.uid || it.name)) || ''); }
+function clRefId_(clId, it) { return clId + '#' + clKeyOf_(it); }
+function clById_(clId) { return (_checklists || []).find(function(c) { return c.id === clId; }); }
+function clHeld_(clId, it) { return cqHeld_('cl', clRefId_(clId, it)); }
+function clSetStatus_(cl) { cl.status = (cl.items || []).length && cl.items.every(function(i) { return i.done; }) ? 'done' : 'active'; }
+// 帯に出すか。全員済んでいても、押したばかり・未送信があるあいだは出す
+function clOnBand_(cl) {
+  return cl.status !== 'done' || (cl.items || []).some(function(it) { return clHeld_(cl.id, it); });
 }
-
-// it＝itemsの1要素。keyは uid があれば uid、無ければ氏名（既存の紐づけ方と同じ）
-function clQueueSave_(clId, idx, it) {
-  if (!_clQueue[clId]) _clQueue[clId] = {};
-  _clQueue[clId][String(idx)] = {
-    idx: idx,
-    key: (it && (it.uid || it.name)) || '',
-    done: !!(it && it.done),
-    doneAt: (it && it.doneAt) || ''
-  };
-  clUpdateSaveStat_();
-  if (_clFlushTimer) { clearTimeout(_clFlushTimer); }
-  _clFlushTimer = setTimeout(function() { clFlushQueue_(); }, _CL_DEBOUNCE_MS);
-}
-
-function clQueueBack_(clId, arr, from) {
-  if (!_clQueue[clId]) _clQueue[clId] = {};
-  for (var j = from; j < arr.length; j++) {
-    // その後に入った新しい操作を優先する（戻しで上書きしない）
-    if (!_clQueue[clId][String(arr[j].idx)]) _clQueue[clId][String(arr[j].idx)] = arr[j];
+CQ_TYPES.cl = {
+  list: function() {
+    var a = [];
+    (_checklists || []).forEach(function(cl) { (cl.items || []).forEach(function(it) { a.push({ id: clRefId_(cl.id, it), cl: cl, it: it }); }); });
+    return a;
+  },
+  setList: function() {},   // 取り込みは clMerge_ がする
+  forget: function() { _clOldOpen = {}; _clOpenState = {}; },
+  done: function(t) { return !!t.it.done; },
+  url: function() { return localStorage.getItem(GAS_TASK_URL_KEY) || ''; },
+  isOk: function(r) { return !!(r && r.ok); },
+  goneOk: function() { return true; },
+  batch: function(op, o) { return o.clId === op.clId; },
+  params: function(op, group) {
+    return { action: 'updateChecklistItems', id: op.clId, items: JSON.stringify(group.map(function(o) { return { idx: -1, key: o.cKey, done: o.v, doneAt: o.doneAt }; })) };
+  },
+  chip: function(t, el) { return el.classList.contains('mx-cb') ? mxCellHtml_(t.cl, t.it, false) : clChipHtml_(t.cl, t.it, false); },
+  painted: function(id) { if (id) clCounts_(id.slice(0, id.indexOf('#')), id.slice(id.indexOf('#') + 1)); },
+  after: function(op, r, gone) {
+    if (gone) {
+      if (!clById_(op.clId)) return;
+      _checklists = _checklists.filter(function(c) { return c.id !== op.clId; });
+      miniToastLong_('「' + op.clTitle + '」は、ほかの端末で削除されていました');
+      clRerenderBand_(); return;
+    }
+    if ((r.skipped || []).indexOf(op.cKey) === -1) return;
+    var cl = clById_(op.clId);
+    if (cl) { cl.items = cl.items.filter(function(it) { return clKeyOf_(it) !== op.cKey; }); clSetStatus_(cl); }
+    miniToastLong_('「' + op.title + '」は、ほかの端末で対象者から外されていました');
+    clRerenderBand_();
   }
-}
-
-function clFlushQueue_() {
-  if (_clFlushTimer) { clearTimeout(_clFlushTimer); _clFlushTimer = null; }
-  if (_clSending) return;
-  var ids = Object.keys(_clQueue);
-  if (!ids.length) { clUpdateSaveStat_(); return; }
-  var taskUrl = localStorage.getItem(GAS_TASK_URL_KEY) || '';
-  if (!taskUrl) { _clQueue = {}; clUpdateSaveStat_(); return; }
-
-  var clId = ids[0];
-  var batch = _clQueue[clId];
-  delete _clQueue[clId];                       // 送信中ぶんはキューから外す（失敗したら戻す）
-  var arr = Object.keys(batch).map(function(k) { return batch[k]; });
-  _clSending = true;
-  _clSendingN = arr.length;
-  clUpdateSaveStat_();
-
-  var finish = function(ok, backFrom) {
-    _clSending = false;
-    _clSendingN = 0;
-    if (ok) {
-      _clFailStreak = 0;
-    } else {
-      clQueueBack_(clId, arr, backFrom || 0);
-      _clFailStreak++;
-    }
-    clUpdateSaveStat_();
-    if (clPendingCount_() > 0) {
-      setTimeout(function() { clFlushQueue_(); }, ok ? 0 : 4000);  // 失敗直後は少し待つ
-    }
-  };
-
-  // ── まとめて1回 ──
-  if (!_clBulkUnsupported) {
-    callGas(taskUrl, { action: 'updateChecklistItems', id: clId, items: JSON.stringify(arr) }, function(res) {
-      if (res && res.ok) { finish(true); return; }
-      var msg = res && res.error ? String(res.error) : '';
-      if (!res || msg.indexOf('unknown action') !== -1 || msg.indexOf('不明なアクション') !== -1) {
-        if (res) {                                 // GAS未対応＝1件ずつに落として即やり直す
-          _clBulkUnsupported = true;
-          console.warn('[checklist] updateChecklistItems 未対応のため1件ずつ送信に切り替えます');
-          _clSending = false; _clSendingN = 0;
-          clQueueBack_(clId, arr, 0);
-          clUpdateSaveStat_();
-          clFlushQueue_();
-          return;
-        }
+};
+// サーバーのリストを取り込む。まだ送っていないチェックと、取り直しより後に届いたチェックは手元を優先する
+function clMerge_(srv, startedAt) {
+  var ops = {};
+  cqOps_().forEach(function(o) { if (o.type === 'cl') ops[o.id] = o; });   // 古い順なので、最後のものが残る
+  _checklists = srv.map(function(cl) {
+    var loc = clById_(cl.id), touched = false;
+    (cl.items || []).forEach(function(it) {
+      var id = clRefId_(cl.id, it), ref = cqRef_('cl', id), o = ops[id], k = _cqOk[ref];
+      if (o) { it.done = o.v; it.doneAt = o.doneAt; touched = true; return; }
+      if (k && k.at >= startedAt && loc) {
+        var l = (loc.items || []).find(function(x) { return clKeyOf_(x) === clKeyOf_(it); });
+        if (l) { it.done = l.done; it.doneAt = l.doneAt; touched = true; return; }
       }
-      finish(false);                                // 通信失敗・その他の失敗はキューに戻して再送
-    }, 'POST', true);
-    return;
-  }
-
-  // ── 1件ずつ（従来action・GAS未反映のときのフォールバック） ──
-  var i = 0;
-  var next = function() {
-    if (i >= arr.length) { finish(true); return; }
-    var x = arr[i++];
-    callGas(taskUrl, { action: 'updateChecklistItem', id: clId, idx: x.idx, key: x.key, done: x.done, doneAt: x.doneAt }, function(res) {
-      if (res && res.ok) { next(); return; }
-      finish(false, i - 1);                        // 失敗したぶんから後ろをキューに戻す
-    }, 'POST', true);
-  };
-  next();
+      if (!it.done) delete _cqKeep[ref];
+    });
+    if (touched) clSetStatus_(cl);
+    return cl;
+  });
 }
-
-// 右下の保存状況（押した操作を邪魔しない小さい表示）
-function clSaveStatEl_() {
-  var el = document.getElementById('cl-savestat');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'cl-savestat';
-    el.style.cssText = 'position:fixed;right:14px;bottom:66px;z-index:9998;display:none;align-items:center;gap:8px;'
-      + 'padding:7px 13px;border-radius:999px;font-size:12px;font-weight:600;'
-      + 'box-shadow:0 2px 10px rgba(0,0,0,.15);border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3';
-    document.body.appendChild(el);
-  }
-  return el;
+// 生徒のチップ・表のマスを押したとき（どちらもここだけを通る）
+function clTap_(el) {
+  var id = el.getAttribute('data-cq').slice(3), t = cqFind_('cl', id);
+  if (!t) return;
+  var old = t.it.done && !cqHeld_('cl', id);
+  if (old && !confirm(t.it.name + ' の済みを取り消しますか？')) return;
+  t.it.done = !t.it.done;
+  t.it.doneAt = t.it.done ? isoDate(new Date()) : '';
+  clSetStatus_(t.cl);
+  cqHold_('cl', id);
+  cqQueue_({ type: 'cl', kind: 'done', id: id, clId: t.cl.id, clTitle: t.cl.title, cKey: clKeyOf_(t.it), title: t.cl.title + '：' + t.it.name, v: t.it.done, doneAt: t.it.doneAt });
+  if (old) clRerenderBand_(); else cqPaint_('cl', id);
+  if (t.cl.status === 'done') miniToast('全員完了！「' + t.cl.title + '」を完了しました ✓');
 }
-
-function clUpdateSaveStat_() {
-  var el = clSaveStatEl_();
-  var total = clPendingCount_() + _clSendingN + cqMine_().length;   // タスクも同じ表示にまとめる（2026-12-24）
-  if (_clStatHideTimer) { clearTimeout(_clStatHideTimer); _clStatHideTimer = null; }
-
-  if ((_clFailStreak >= 2 || cqFailed_()) && total > 0) {
-    el.style.background = '#fee2e2'; el.style.color = '#b91c1c'; el.style.borderColor = '#fecaca';
-    el.innerHTML = '⚠ 未保存 ' + total + '件'
-      + '（自動で送り直します）<button onclick="clFlushQueue_();cqFlush_()" style="border:1px solid #fca5a5;background:#fff;color:#b91c1c;'
-      + 'border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer">再送</button>';
-    el.style.display = 'inline-flex';
-    return;
-  }
-  if (total > 0) {
-    el.style.background = '#eef2ff'; el.style.color = '#3730a3'; el.style.borderColor = '#c7d2fe';
-    el.textContent = '保存中… ' + total + '件';
-    el.style.display = 'inline-flex';
-    return;
-  }
-  if (el.style.display !== 'none') {
-    el.style.background = '#dcfce7'; el.style.color = '#15803d'; el.style.borderColor = '#bbf7d0';
-    el.textContent = '保存済み ✓';
-    _clStatHideTimer = setTimeout(function() { el.style.display = 'none'; }, 1600);
-  }
+var _clPeers = [];   // ホバーの小窓に並べるリスト（帯を描くたびに入れかわる）
+function clChipHtml_(cl, it, locked) {
+  var popupRows = (locked ? [cl] : _clPeers).map(function(cl2) {
+    var it2 = (cl2.items || []).find(function(x) { return x.name === it.name; });
+    if (!it2) return '';
+    var ico = it2.done
+      ? '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+      : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>';
+    return '<div class="cl-chip-popup-row' + (it2.done ? ' row-done' : '') + '">' + ico + ' ' + esc(cl2.title) + '</div>';
+  }).join('');
+  var id = clRefId_(cl.id, it);
+  return '<span class="cl-chip' + (locked ? ' cl-chip-locked' : '') + cqCls_('cl', { id: id, it: it }) + '"' +
+    (locked ? ' title="開始日前のためチェックできません"' : cqAttr_('cl', id) + ' onclick="event.stopPropagation();clTap_(this)"') + '>' +
+    '<span class="cq-nm">' + esc(it.name) + '</span>' + (locked ? '' : cqUnsavedHtml_('cl', id)) +
+    '<span class="cl-chip-popup"><div class="cl-chip-popup-name">' + esc(it.name) + '</div>' + popupRows + '</span></span>';
 }
-
-// 未送信を残したまま画面を離れさせない
-window.addEventListener('beforeunload', function(ev) {
-  if (_clSending || clPendingCount_() > 0 || cqMine_().length) {
-    clFlushQueue_(); cqFlush_();
-    ev.preventDefault();
-    ev.returnValue = '';
-    return '';
-  }
-});
-document.addEventListener('visibilitychange', function() {
-  if (document.visibilityState === 'hidden') { clFlushQueue_(); cqFlush_(); }
-});
-
-function clChipClick(clId, idx, chipEl) {
-  var cl = _checklists.find(function(c) { return c.id === clId; });
-  if (!cl) return;
-  var it = cl.items[idx];
-  if (it.done) {
-    if (!confirm(it.name + ' の完了を取り消しますか？')) return;
-    it.done = false;
-    it.doneAt = '';
-    chipEl.classList.remove('done');
-  } else {
-    it.done = true;
-    it.doneAt = isoDate(new Date());
-    chipEl.classList.add('done');
-  }
+function mxCellHtml_(cl, it, ordering) {
+  var id = clRefId_(cl.id, it);
+  return '<button class="mx-cb' + (it.done ? ' on' : '') + (ordering ? ' mx-locked' : '') + (cqUnsaved_('cl', id) ? ' cq-uns' : '') + '"' +
+    (ordering ? ' title="並び替え中はチェックできません"' : cqAttr_('cl', id) + ' onclick="clTap_(this)"') + '>' + (it.done ? '✓' : '') + '</button>';
+}
+function clOldBtnHtml_(key, n) {
+  return n ? '<button type="button" class="cl-old" onclick="event.stopPropagation();clOldTog_(\'' + key + '\')">済み ' + n + '人 ' + (_clOldOpen[key] ? '∧' : '∨') + '</button>' : '';
+}
+function clOldTog_(key) { _clOldOpen[key] = !_clOldOpen[key]; clRerenderBand_(); }
+// 帯だけを描き直す（表の中のスクロール位置は戻す）
+function clRerenderBand_() {
+  var z = document.querySelector('#main-content .cl-zone');
+  if (!z) return;
+  var tops = Array.prototype.map.call(z.querySelectorAll('.mx-scroll'), function(e) { return e.scrollTop; });
+  var box = document.createElement('div'); box.innerHTML = checklistBarHtml();
+  var n = box.firstElementChild;
+  if (!n) { z.remove(); return; }
+  z.replaceWith(n);
+  Array.prototype.forEach.call(n.querySelectorAll('.mx-scroll'), function(e, i) { e.scrollTop = tops[i] || 0; });
+}
+// 押したあとの数字と行の色だけを直す
+function clCounts_(clId, key) {
+  var cl = clById_(clId); if (!cl) return;
+  var n = cl.items.filter(function(i) { return i.done; }).length, all = cl.items.length;
+  var set = function(el, d, a, c) { if (el) { el.textContent = d + '/' + a; el.classList.toggle(c, d === a && a > 0); } };
   var card = document.getElementById('cl-card-' + clId);
-  if (card) {
-    var doneCount = cl.items.filter(function(i) { return i.done; }).length;
-    var total = cl.items.length;
-    var progEl = card.querySelector('.cl-card-progress');
-    if (progEl) {
-      progEl.textContent = doneCount + '/' + total;
-      progEl.classList.toggle('all-done', doneCount === total && total > 0);
-    }
-  }
-  var allDone = cl.items.every(function(i) { return i.done; });
-  if (allDone) {
-    cl.status = 'done';
-    miniToast('全員完了！チェックリストを完了しました ✓');
-    rerenderCurrentTab();
-  }
-  // 保存は裏でまとめて（2026-08-20）。押した瞬間に次を押せる。詳細は clQueueSave_ の説明。
-  clQueueSave_(clId, idx, it);
+  if (card) set(card.querySelector('.cl-card-progress'), n, all, 'all-done');
+  var cnts = document.querySelectorAll('[data-mxcnt="' + clId + '"]');   // 見出しは教室ごとにあるので、全部直す
+  if (!cnts.length) return;
+  Array.prototype.forEach.call(cnts, function(c) { set(c, n, all, 'done'); });
+  var mx = cnts[0].closest('[data-mx-gid]'), D = 0, A = 0;
+  mxListsOf_(mx.dataset.mxGid).forEach(function(c) { A += c.items.length; D += c.items.filter(function(i) { return i.done; }).length; });
+  set(mx.querySelector('.cl-card-header .cl-card-progress'), D, A, 'all-done');
+  Array.prototype.forEach.call(mx.querySelectorAll('tr[data-mxrow]'), function(tr) {
+    if (tr.getAttribute('data-mxrow') !== key) return;
+    var a = tr.querySelectorAll('.mx-cb').length, d = tr.querySelectorAll('.mx-cb.on').length, full = a > 0 && a === d, p = tr.querySelector('.mx-rowprog');
+    tr.classList.toggle('cq-done', full);
+    p.textContent = full ? '完了 ✓' : d + '/' + a; p.classList.toggle('full', full);
+  });
 }
 
 // ── 作成モーダルを開く ──
@@ -14668,79 +14580,6 @@ function notifyFutureStart_(pending) {
   return true;
 }
 
-// ── 詳細モーダルを開く ──
-function openChecklistDetail(clId) {
-  var cl = _checklists.find(function(c) { return c.id === clId; });
-  if (!cl) return;
-  _currentClId = clId;
-  document.getElementById('cl-detail-title').textContent = cl.title;
-  renderClDetailBody(cl);
-  openModal('modal-checklist-detail');
-}
-
-function renderClDetailBody(cl) {
-  var done = (cl.items || []).filter(function(it) { return it.done; }).length;
-  var total = (cl.items || []).length;
-  var memoHtml = cl.memo ? '<div style="background:#f9fafb;border-radius:6px;padding:8px 10px;font-size:12px;color:#374151;margin-bottom:10px;white-space:pre-wrap">' + esc(cl.memo) + '</div>' : '';
-  var html = '<div style="font-size:12px;color:#6b7280;margin-bottom:8px">開始日：' + cl.startDate + '　' + done + '/' + total + '名完了</div>' + memoHtml;
-  html += (cl.items || []).map(function(it, idx) {
-    var btnCls = it.done ? 'cl-check-btn done' : 'cl-check-btn';
-    var btnLabel = it.done ? '✓ 完了済み' : '完了にする';
-    return '<div class="cl-detail-row">' +
-      '<div class="cl-detail-name">' + esc(it.name) + '<span class="cl-detail-meta"> ' + esc(it.grade||'') + ' ' + esc(it.classroom||'') + '</span></div>' +
-      '<button class="' + btnCls + '" onclick="toggleClItem(\'' + cl.id + '\',' + idx + ')">' + btnLabel + '</button>' +
-      '</div>';
-  }).join('');
-  document.getElementById('cl-detail-body').innerHTML = html;
-}
-
-// ── 完了トグル ──
-function toggleClItem(clId, idx) {
-  var cl = _checklists.find(function(c) { return c.id === clId; });
-  if (!cl) return;
-  var it = cl.items[idx];
-
-  if (it.done) {
-    // 解除確認
-    if (!confirm(esc(it.name) + ' の完了を取り消しますか？')) return;
-    it.done = false;
-    it.doneAt = '';
-  } else {
-    it.done = true;
-    it.doneAt = isoDate(new Date());
-  }
-
-  // 全員完了チェック
-  var allDone = cl.items.every(function(i) { return i.done; });
-  if (allDone) {
-    cl.status = 'done';
-    closeModal('modal-checklist-detail');
-    miniToast('全員完了！チェックリストを完了しました ✓');
-    rerenderCurrentTab();
-  } else {
-    renderClDetailBody(cl);
-    rerenderCurrentTab();
-  }
-
-  // GAS更新
-  // 保存は裏でまとめて（2026-08-20）。押した瞬間に次を押せる。詳細は clQueueSave_ の説明。
-  clQueueSave_(clId, idx, it);
-}
-
-// ── 複製 ──
-function duplicateChecklist() {
-  var cl = _checklists.find(function(c) { return c.id === _currentClId; });
-  if (!cl) return;
-  closeModal('modal-checklist-detail');
-  // 複製データをモーダルにプリセットして開く
-  openAddChecklistWithData({
-    title: cl.title,
-    memo: cl.memo || '',
-    startDate: cbEntryIso_(),   // 2026-10-05：先の日を見ているときはその日
-    items: cl.items // 対象者（チェックはリセット）
-  });
-}
-
 function openChecklistFromCard(clData) {
   // 学校・学年から対象生徒を絞り込む
   var school = clData.school || '';
@@ -14782,20 +14621,6 @@ function openAddChecklistWithData(data) {
   openModal('modal-add-checklist');
 }
 
-// ── リスト削除 ──
-function deleteChecklist() {
-  if (!confirm('このチェックリストを削除しますか？')) return;
-  var clId = _currentClId;
-  _checklists = _checklists.filter(function(c) { return c.id !== clId; });
-  closeModal('modal-checklist-detail');
-  rerenderCurrentTab();
-  miniToast('チェックリストを削除しました ✓');
-
-  var taskUrl = localStorage.getItem(GAS_TASK_URL_KEY) || '';
-  if (taskUrl) {
-    callGas(taskUrl, { action: 'deleteChecklist', id: clId }, null, 'POST');
-  }
-}
 
 
 // =====================================================
