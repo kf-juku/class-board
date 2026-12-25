@@ -2638,6 +2638,7 @@ var _koushuModeUserOverride = null; // null=自動, true=手動ON, false=手動O
 // 川上さん指示(2026-08-25)：読み込めていないのを「データが無い」と誤認させない。
 //  各データが「まだ来ていない(false)」「来た(true)」を持ち、失敗は _cbFail に立てる。
 //  空表示の分岐は必ず cbEmptyHtml_ を通す（直接「ありません」を返さない）。
+var _kdTried = false;         // 休校日を取りに行き終わったか。終わっても _kdIdx が null なら、読めなかったと本日タブに出す（2026-12-25 川上さん）
 var _kdIdx = null;            // 休校日（2026-12-24）。null＝まだ読めていない（休校日を見ない）。形は CbLesson.schoolDayIndex
 var _cbLoaded = { students: false, absence: false, periods: false, assigns: false, works: false, cal: false, staff: false, jishu: false, trial: false };
 var _cbFail   = { students: false, absence: false, periods: false, assigns: false, works: false, cal: false, staff: false, jishu: false, trial: false };
@@ -3449,6 +3450,7 @@ function loadAll() {
     var startedAtS = Date.now();
     callGas(studentUrl, { action: 'getClassBoardBootstrap', periodId: cbBootPid_() }, function(res) {
       if (res && Array.isArray(res.schoolDays)) kdMerge_(res.schoolDays, startedAtS);   // 休校日（2026-12-24）
+      _kdTried = true;
       if (res && res.success && Array.isArray(res.students)) cbApplyStudentBootstrap_(res);
       else legacyStudentPhase1();   // p1を積んでから下のd1()が走る（順番を入れ替えないこと）
       d1();
@@ -13035,7 +13037,8 @@ function kdClosed_(cr, iso) { return !!kdDay_(cr, iso) && kdKinds_(cr, iso).ever
 function kdCls_(cr, iso) { return kdClosed_(cr, iso) ? ' kd-x' : ''; }
 function kdPillHtml_(cr, iso) { return kdClosed_(cr, iso) ? '<span class="kd-pill">休校</span>' : ''; }
 function kdBannerHtml_(iso) {
-  if (!_kdIdx || KD_CR.every(function(cr) { return kdOpen_(cr, iso, 'juku'); })) return '';
+  if (!_kdIdx) return _kdTried ? cbFailHtml_('休校日') : '';
+  if (KD_CR.every(function(cr) { return kdOpen_(cr, iso, 'juku'); })) return '';
   if (KD_CR.every(function(cr) { return kdClosed_(cr, iso); })) return '<div class="kd-off-bar">休校日<span>' + testMd_(iso) + '</span></div>';
   return '<div class="kd-off-bar p">' + KD_CR.map(function(cr) {
     if (kdClosed_(cr, iso)) return cr + '　休校';
