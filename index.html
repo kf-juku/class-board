@@ -2876,7 +2876,7 @@ function tkKomaDayBuild_() {
       if (!yb || !k.time) return;
       var cr = k.classroom || (typeof getMainClassroom === 'function' ? getMainClassroom(s) : (s.classroom || ''));
       var t = normKomaTime_(k.time);
-      set[cr + '|' + yb + '|' + t] = 1;
+      var _sk = cr + '|' + yb + '|' + t; (set[_sk] = set[_sk] || {})[CbLesson.kindOf(CbLesson.komaType(k))] = 1;   // 種類も持つ（2026-12-25 cbWhyType_）
       any[yb + '|' + t] = 1;
     });
   });
@@ -3039,6 +3039,14 @@ function cbWhyNoKoma_(cr, iso) {
   return { head: 'この曜日にこのコマはありません', tone: 'gray', text: (cr || '教室') + 'の' + YOUBI_MAP[new Date(iso + 'T00:00:00').getDay()] + '曜に、この時間のコマはありません。',
     note: 'ふだんはここに入れません。臨時で教室を開けるときだけ、承知のうえで進めてください。' };
 }
+/* 振替先のコマに、休んだコースと同じ種類の授業が無い（2026-12-25 川上さん）。塾・演習回・オンラインは同じ種類。種類が分からない・自習は見ない */
+function cbWhyType_(cr, iso, komaTime, type) {
+  if (!type || type === '自習') return null;
+  tkKomaDayBuild_();
+  var yb = YOUBI_MAP[new Date(iso + 'T00:00:00').getDay()], has = _tkKomaDaySet[(cr || '') + '|' + yb + '|' + normKomaTime_(komaTime)], k = CbLesson.kindOf(type);
+  if (!has || has[k]) return null;   // コマそのものが無いときは cbWhyNoKoma_ が出る
+  return { head: KD_NAME[k] + 'のコマではありません', tone: 'gray', text: cr + 'の' + yb + '曜のこの時間は、' + CbLesson.SD_KINDS.filter(function(x) { return has[x]; }).map(function(x) { return KD_NAME[x]; }).join('・') + 'だけです。' + KD_NAME[k] + 'のコマはありません。' };
+}
 function cbWhyConf_(text, note) { return { head: 'その時間はすでに埋まっています', tone: 'red', text: 'この時間には、すでに ' + text + ' があります。', note: note }; }
 function cbWhySeat_(rows) {   // rows = [{ who, when, before, after }]
   return { head: '定員（' + CB_SEAT_LIMIT + '人）に達します' + (rows.length > 1 ? '（' + rows.length + '件）' : ''), tone: 'amber', note: '人数に、オンラインと欠席は入っていません。',
@@ -3047,7 +3055,7 @@ function cbWhySeat_(rows) {   // rows = [{ who, when, before, after }]
 /* 1人を1コマに入れるときの理由を全部（振替の入口2つ・名札の移動）。gate に無いものは見ない */
 function cbSlotWhys_(name, iso, komaTime, cr, type, gate) {
   var out = [cbWhyOff_(cr, iso, type)];
-  if (gate && gate.noKoma) out.push(cbWhyNoKoma_(cr, iso));
+  if (gate) out.push(gate.noKoma ? cbWhyNoKoma_(cr, iso) : cbWhyType_(cr, iso, komaTime, type));
   if (gate && gate.conflicts.length) out.push(cbWhyConf_(tkConflictText_(gate.conflicts), '同じ時間に2つ入れることになります。'));
   var sc = cbSeatCheck_(cr, komaTime, iso, [name]);
   if (sc.over) out.push(cbWhySeat_([{ who: name, when: cbSeatWhen_(iso, komaTime, cr), before: sc.before, after: sc.after }]));
@@ -3064,7 +3072,10 @@ function cbAbsCourse_(r, n) {
   var s = cbAbsStu_(r), yb = _youbiFromIso_(r.absenceDate);
   var l = ((s && s.komas) || []).filter(function(k) { return k.time === r.komaTime; });
   var k = l.find(function(k) { return k.youbi === yb && (!k.classroom || !r.classroom || k.classroom === r.classroom); }) || l.find(function(k) { return k.youbi === yb; }) || l[0];
-  return k ? CbLesson.komaType(k) : '';
+  if (k) return CbLesson.komaType(k);
+  // コマの時刻があとから変わった子：いま持っているコマが1種類だけなら、その種類とみなす
+  var all = (s && s.komas) || [], kd = all.map(function(k) { return CbLesson.kindOf(CbLesson.komaType(k)); });
+  return kd.length && kd.every(function(x) { return x === kd[0]; }) ? CbLesson.komaType(all[0]) : '';
 }
 function cbWho_(name, iso, komaTime, cr) { return (name ? '<b>' + esc(name) + '</b>さん　' : '') + esc(cbSeatWhen_(iso, komaTime, cr)); }
 
